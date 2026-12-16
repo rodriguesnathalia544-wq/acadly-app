@@ -1,0 +1,40 @@
+# Publicação no Render (Blueprint): cria o banco PostgreSQL e o app de uma vez.
+# No Render: New > Blueprint > escolha este repositório. Veja o README, seção "Publicar".
+databases:
+  - name: acadly-db
+    plan: free            # grátis; o Render apaga bancos grátis 30 dias depois de criados
+    region: virginia
+    databaseName: acadly
+    user: acadly
+    ipAllowList: []       # o banco só aceita conexões da rede interna do Render (nunca da internet)
+
+services:
+  - type: web
+    name: acadly
+    runtime: node
+    plan: free            # grátis; "dorme" depois de 15 min sem acesso e leva ~1 min para acordar
+    region: virginia
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/saude
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0    # a plataforma recebe o tráfego HTTPS e repassa para o app
+      - key: TZ
+        value: America/Sao_Paulo
+      - key: DATABASE_URL
+        fromDatabase:
+          name: acadly-db
+          property: connectionString   # endereço interno do banco
+      - key: DATABASE_SSL
+        value: "0"        # conexão pela rede interna do Render
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: SEMEAR_DEMO
+        value: "1"        # cria os dados de demonstração no primeiro início
+      - key: MOSTRAR_CONTAS_DEMO
+        value: "1"        # lista as contas na tela de login (sem a senha, se SENHA_DEMO for definida)
+      - key: SENHA_DEMO
+        sync: false       # o Render pede este valor ao criar: a senha das contas de demonstração

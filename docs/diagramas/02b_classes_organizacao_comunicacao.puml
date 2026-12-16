@@ -1,0 +1,83 @@
+@startuml
+' Fonte: db/001_esquema.sql e db/004_autenticacao.sql. Classes cinza estão detalhadas em outra parte; enumerações em 02f.
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+hide empty members
+title Diagrama de classes (parte 2) – Organização e comunicação
+
+class Usuario #EEEEEE
+class Turma #EEEEEE
+class Avaliacao #EEEEEE
+package "Organização" {
+  class Tarefa {
+    - id : Integer
+    - titulo : String {1..200}
+    - disciplina_texto : String [0..1]
+    - prazo : Date [0..1]
+    - prioridade : Prioridade = media
+    - concluida : Boolean = false
+    - criada_em : DateTime
+    - concluida_em : DateTime [0..1]
+  }
+  class Evento {
+    - id : Integer
+    - titulo : String
+    - tipo : TipoEvento
+    - inicio : DateTime
+    - fim : DateTime [0..1]
+    - local : String [0..1]
+    - criado_em : DateTime
+  }
+}
+package "Comunicação" {
+  class Aviso {
+    - id : Integer
+    - titulo : String {1..120}
+    - mensagem : String {1..2000}
+    - tipo : TipoAlerta = info
+    - origem : String [0..1]
+    - publicado_em : DateTime
+    - expira_em : DateTime [0..1]
+    + leituras() : JSON {lidas, total}
+  }
+  class LeituraAviso {
+    - lido_em : DateTime
+  }
+  class Notificacao {
+    - id : Long
+    - tipo : TipoAlerta
+    - titulo : String
+    - mensagem : String
+    - origem : OrigemNotificacao
+    - referencia_id : Integer [0..1]
+    - criada_em : DateTime
+    - lida_em : DateTime [0..1]
+  }
+}
+Usuario "1" -- "0..*" Tarefa : aluno
+Turma "0..1" -- "0..*" Tarefa
+Turma "0..1" -- "0..*" Evento : da turma
+Usuario "0..1" -- "0..*" Evento : dono (pessoal)
+Usuario "0..1" -- "0..*" Evento : criado_por
+Avaliacao "0..1" -- "0..*" Evento
+Turma "0..1" -- "0..*" Aviso : nulo = institucional
+Usuario "1" -- "0..*" Aviso : autor
+Aviso "1" *-- "0..*" LeituraAviso
+Usuario "1" -- "0..*" LeituraAviso : leitor
+Usuario "1" -- "0..*" Notificacao : destinatário
+note bottom of Evento
+  turma preenchida = evento da turma;
+  dono preenchido = compromisso pessoal;
+  ambos nulos = evento institucional.
+  Turma e dono juntos são proibidos.
+end note
+@enduml

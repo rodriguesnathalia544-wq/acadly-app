@@ -1,0 +1,4273 @@
+{
+ "modelo": "risco_reprovacao",
+ "versao": "2026.12.2",
+ "tolerancia": 1e-09,
+ "origem": "probabilidade = Pipeline.predict_proba do scikit-learn (modelo final de cada variante)",
+ "casos": [
+  {
+   "id": 0,
+   "entrada": {
+    "faltas": 45.30714315613762,
+    "horasEstudoSemana": 9.849717873305412,
+    "reprovacoesAnteriores": 5.010185439379677,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9856278643179212,
+   "nivel": "alto"
+  },
+  {
+   "id": 1,
+   "entrada": {
+    "faltas": 58.0,
+    "horasEstudoSemana": 19.0,
+    "reprovacoesAnteriores": 5.0,
+    "notaP1": 3.1911723392561377
+   },
+   "modelo": "B",
+   "probabilidade": 0.9997894866606079,
+   "nivel": "alto"
+  },
+  {
+   "id": 2,
+   "entrada": {
+    "faltas": 55.0,
+    "horasEstudoSemana": 15.0,
+    "reprovacoesAnteriores": 5.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 3,
+   "entrada": {
+    "faltas": 31.04801115602926,
+    "horasEstudoSemana": -0.27693408518726637,
+    "reprovacoesAnteriores": 4.793418203948074,
+    "notaP1": 3.5
+   },
+   "modelo": "B",
+   "probabilidade": 0.9995701959324403,
+   "nivel": "alto"
+  },
+  {
+   "id": 4,
+   "entrada": {
+    "faltas": 58.0,
+    "horasEstudoSemana": 22.0,
+    "reprovacoesAnteriores": 4.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 5,
+   "entrada": {
+    "faltas": -2.1527552238301295,
+    "horasEstudoSemana": 2.1658162858237917,
+    "reprovacoesAnteriores": 3.781342672697182,
+    "notaP1": 3.3
+   },
+   "modelo": "B",
+   "probabilidade": 0.999212313279364,
+   "nivel": "alto"
+  },
+  {
+   "id": 6,
+   "entrada": {
+    "faltas": 19.0,
+    "horasEstudoSemana": 11.0,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.47870005187134884,
+   "nivel": "medio"
+  },
+  {
+   "id": 7,
+   "entrada": {
+    "faltas": 9.749107688307467,
+    "horasEstudoSemana": 16.08497785642778,
+    "reprovacoesAnteriores": 2.060063432106315,
+    "notaP1": 3.1
+   },
+   "modelo": "B",
+   "probabilidade": 0.9994893686232925,
+   "nivel": "alto"
+  },
+  {
+   "id": 8,
+   "entrada": {
+    "faltas": 49.0,
+    "horasEstudoSemana": 20.0,
+    "reprovacoesAnteriores": 2.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9332271217989886,
+   "nivel": "alto"
+  },
+  {
+   "id": 9,
+   "entrada": {
+    "faltas": 4.083911434605138,
+    "horasEstudoSemana": 3.397521466827925,
+    "reprovacoesAnteriores": -0.9484641117429614,
+    "notaP1": 7.872315300768692
+   },
+   "modelo": "B",
+   "probabilidade": 0.004858251659565458,
+   "nivel": "baixo"
+  },
+  {
+   "id": 10,
+   "entrada": {
+    "faltas": 46.0,
+    "horasEstudoSemana": 10.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9854424838528324,
+   "nivel": "alto"
+  },
+  {
+   "id": 11,
+   "entrada": {
+    "faltas": 38.446192516380655,
+    "horasEstudoSemana": 10.719597565864579,
+    "reprovacoesAnteriores": 2.956652745368322,
+    "notaP1": 5.750111609211942
+   },
+   "modelo": "B",
+   "probabilidade": 0.9254090596000711,
+   "nivel": "alto"
+  },
+  {
+   "id": 12,
+   "entrada": {
+    "faltas": 31.0,
+    "horasEstudoSemana": 6.0,
+    "reprovacoesAnteriores": -1.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.5859891329788325,
+   "nivel": "alto"
+  },
+  {
+   "id": 13,
+   "entrada": {
+    "faltas": 22.0,
+    "horasEstudoSemana": 21.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": 2.1103126087335706
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999265124705513,
+   "nivel": "alto"
+  },
+  {
+   "id": 14,
+   "entrada": {
+    "faltas": 38.02457345724818,
+    "horasEstudoSemana": 13.039868113214515,
+    "reprovacoesAnteriores": 4.487287463744894,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 15,
+   "entrada": {
+    "faltas": 48.0,
+    "horasEstudoSemana": 3.0,
+    "reprovacoesAnteriores": -1.0,
+    "notaP1": 4.6
+   },
+   "modelo": "B",
+   "probabilidade": 0.9543083476992166,
+   "nivel": "alto"
+  },
+  {
+   "id": 16,
+   "entrada": {
+    "faltas": 5.482665637184116,
+    "horasEstudoSemana": 11.528208927790816,
+    "reprovacoesAnteriores": 0.06618471899217893,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.3152123802575795,
+   "nivel": "baixo"
+  },
+  {
+   "id": 17,
+   "entrada": {
+    "faltas": 20.0,
+    "horasEstudoSemana": 6.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": -0.3479173703127856
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999998684186691,
+   "nivel": "alto"
+  },
+  {
+   "id": 18,
+   "entrada": {
+    "faltas": 58.0,
+    "horasEstudoSemana": 23.0,
+    "reprovacoesAnteriores": 4.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 19,
+   "entrada": {
+    "faltas": 46.0,
+    "horasEstudoSemana": 17.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": 10.636433551613784
+   },
+   "modelo": "B",
+   "probabilidade": 0.0010655152791149158,
+   "nivel": "baixo"
+  },
+  {
+   "id": 20,
+   "entrada": {
+    "faltas": 24.62545883918472,
+    "horasEstudoSemana": 3.4638108494712183,
+    "reprovacoesAnteriores": 1.1416963690545674,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.897565305808771,
+   "nivel": "alto"
+  },
+  {
+   "id": 21,
+   "entrada": {
+    "faltas": 51.0,
+    "horasEstudoSemana": 18.0,
+    "reprovacoesAnteriores": 4.0,
+    "notaP1": 6.177371564778298
+   },
+   "modelo": "B",
+   "probabilidade": 0.8266047249234341,
+   "nivel": "alto"
+  },
+  {
+   "id": 22,
+   "entrada": {
+    "faltas": 37.0,
+    "horasEstudoSemana": 0.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9731220829291258,
+   "nivel": "alto"
+  },
+  {
+   "id": 23,
+   "entrada": {
+    "faltas": 16.440978801631047,
+    "horasEstudoSemana": 1.9021530993832663,
+    "reprovacoesAnteriores": -0.2761792259421385,
+    "notaP1": 10.951681657275161
+   },
+   "modelo": "B",
+   "probabilidade": 0.00025105840515008174,
+   "nivel": "baixo"
+  },
+  {
+   "id": 24,
+   "entrada": {
+    "faltas": 33.0,
+    "horasEstudoSemana": 7.0,
+    "reprovacoesAnteriores": 3.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9887333714963592,
+   "nivel": "alto"
+  },
+  {
+   "id": 25,
+   "entrada": {
+    "faltas": 26.0,
+    "horasEstudoSemana": 19.0,
+    "reprovacoesAnteriores": -0.0,
+    "notaP1": 11.129570369649759
+   },
+   "modelo": "B",
+   "probabilidade": 0.00025105840515008174,
+   "nivel": "baixo"
+  },
+  {
+   "id": 26,
+   "entrada": {
+    "faltas": 32.0,
+    "horasEstudoSemana": 11.0,
+    "reprovacoesAnteriores": 1.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.7890679103957947,
+   "nivel": "alto"
+  },
+  {
+   "id": 27,
+   "entrada": {
+    "faltas": 23.529244919828034,
+    "horasEstudoSemana": -1.4164738432310786,
+    "reprovacoesAnteriores": 4.784043469360505,
+    "notaP1": 5.756506009546691
+   },
+   "modelo": "B",
+   "probabilidade": 0.9265443888227778,
+   "nivel": "alto"
+  },
+  {
+   "id": 28,
+   "entrada": {
+    "faltas": 2.057423173803831,
+    "horasEstudoSemana": 16.150482512074916,
+    "reprovacoesAnteriores": 0.9686364868730584
+   },
+   "modelo": "A",
+   "probabilidade": 0.5524470056193537,
+   "nivel": "alto"
+  },
+  {
+   "id": 29,
+   "entrada": {
+    "faltas": 45.0,
+    "horasEstudoSemana": 1.0,
+    "reprovacoesAnteriores": 5.0,
+    "notaP1": 5.767934571480767
+   },
+   "modelo": "B",
+   "probabilidade": 0.9247256866915076,
+   "nivel": "alto"
+  },
+  {
+   "id": 30,
+   "entrada": {
+    "faltas": 19.0,
+    "horasEstudoSemana": 20.0,
+    "reprovacoesAnteriores": 5.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 31,
+   "entrada": {
+    "faltas": 13.90965947910771,
+    "horasEstudoSemana": 11.906542489256292,
+    "reprovacoesAnteriores": 0.7917556339732192,
+    "notaP1": -1.3712513285073942
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999992529271883,
+   "nivel": "alto"
+  },
+  {
+   "id": 32,
+   "entrada": {
+    "faltas": 23.281308900197466,
+    "horasEstudoSemana": 24.7941402295076,
+    "reprovacoesAnteriores": 5.241740863784398
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 33,
+   "entrada": {
+    "faltas": 53.07403158036111,
+    "horasEstudoSemana": 12.009175730434125,
+    "reprovacoesAnteriores": 1.211503362815551,
+    "notaP1": 3.231208204231941
+   },
+   "modelo": "B",
+   "probabilidade": 0.999158766234893,
+   "nivel": "alto"
+  },
+  {
+   "id": 34,
+   "entrada": {
+    "faltas": 1.1403334239984924,
+    "horasEstudoSemana": 18.1633195064237,
+    "reprovacoesAnteriores": 0.8372236114600526,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.4904121837382349,
+   "nivel": "alto"
+  },
+  {
+   "id": 35,
+   "entrada": {
+    "faltas": 3.0,
+    "horasEstudoSemana": 20.0,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": 10.243868571724503
+   },
+   "modelo": "B",
+   "probabilidade": 0.0001053888181282306,
+   "nivel": "baixo"
+  },
+  {
+   "id": 36,
+   "entrada": {
+    "faltas": 7.768253271447261,
+    "horasEstudoSemana": 6.378739168302559,
+    "reprovacoesAnteriores": 4.441833867688243
+   },
+   "modelo": "A",
+   "probabilidade": 0.9811243026760369,
+   "nivel": "alto"
+  },
+  {
+   "id": 37,
+   "entrada": {
+    "faltas": 4.0,
+    "horasEstudoSemana": -2.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": -0.29434493520056426
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999987544165929,
+   "nivel": "alto"
+  },
+  {
+   "id": 38,
+   "entrada": {
+    "faltas": 28.0,
+    "horasEstudoSemana": 17.0,
+    "reprovacoesAnteriores": 3.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 39,
+   "entrada": {
+    "faltas": 42.0,
+    "horasEstudoSemana": 18.0,
+    "reprovacoesAnteriores": -0.0,
+    "notaP1": 4.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9881821068421193,
+   "nivel": "alto"
+  },
+  {
+   "id": 40,
+   "entrada": {
+    "faltas": 14.561664965761082,
+    "horasEstudoSemana": 11.1917692244914,
+    "reprovacoesAnteriores": 3.6400494893450768,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9822061406320096,
+   "nivel": "alto"
+  },
+  {
+   "id": 41,
+   "entrada": {
+    "faltas": 55.112547905281765,
+    "horasEstudoSemana": -1.3287937325710795,
+    "reprovacoesAnteriores": 2.886386296287773,
+    "notaP1": -0.0352456411052231
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999998571511128,
+   "nivel": "alto"
+  },
+  {
+   "id": 42,
+   "entrada": {
+    "faltas": 22.24243075555975,
+    "horasEstudoSemana": 24.088261627865908,
+    "reprovacoesAnteriores": 3.17229787264061
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 43,
+   "entrada": {
+    "faltas": 25.0,
+    "horasEstudoSemana": 19.0,
+    "reprovacoesAnteriores": -1.0,
+    "notaP1": 8.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.007989374953994198,
+   "nivel": "baixo"
+  },
+  {
+   "id": 44,
+   "entrada": {
+    "faltas": 10.12164822781819,
+    "horasEstudoSemana": 12.330778946174444,
+    "reprovacoesAnteriores": 3.242110744900076
+   },
+   "modelo": "A",
+   "probabilidade": 0.9741564697093057,
+   "nivel": "alto"
+  },
+  {
+   "id": 45,
+   "entrada": {
+    "faltas": 21.81715200278922,
+    "horasEstudoSemana": 8.102969171993934,
+    "reprovacoesAnteriores": 1.9811746046145693,
+    "notaP1": 4.5
+   },
+   "modelo": "B",
+   "probabilidade": 0.9910134335726036,
+   "nivel": "alto"
+  },
+  {
+   "id": 46,
+   "entrada": {
+    "faltas": 11.109571591838279,
+    "horasEstudoSemana": 4.389883800934691,
+    "reprovacoesAnteriores": 4.222099961704124,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9873496654224161,
+   "nivel": "alto"
+  },
+  {
+   "id": 47,
+   "entrada": {
+    "faltas": -0.6736742979134194,
+    "horasEstudoSemana": 14.049708921424198,
+    "reprovacoesAnteriores": 0.023212709348888083,
+    "notaP1": 0.01420706159599705
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999965925519136,
+   "nivel": "alto"
+  },
+  {
+   "id": 48,
+   "entrada": {
+    "faltas": 55.0,
+    "horasEstudoSemana": 2.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.8907188481851096,
+   "nivel": "alto"
+  },
+  {
+   "id": 49,
+   "entrada": {
+    "faltas": -4.0,
+    "horasEstudoSemana": -1.0,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": 7.53000337519309
+   },
+   "modelo": "B",
+   "probabilidade": 0.008134068414347478,
+   "nivel": "baixo"
+  },
+  {
+   "id": 50,
+   "entrada": {
+    "faltas": 20.585979694081836,
+    "horasEstudoSemana": 6.5857596177053335,
+    "reprovacoesAnteriores": 2.5316836591556107
+   },
+   "modelo": "A",
+   "probabilidade": 0.9792175046301165,
+   "nivel": "alto"
+  },
+  {
+   "id": 51,
+   "entrada": {
+    "faltas": -2.0,
+    "horasEstudoSemana": 3.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": 3.8276739598446916
+   },
+   "modelo": "B",
+   "probabilidade": 0.9887859832258561,
+   "nivel": "alto"
+  },
+  {
+   "id": 52,
+   "entrada": {
+    "faltas": -2.0,
+    "horasEstudoSemana": 8.0,
+    "reprovacoesAnteriores": 3.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9632273643737,
+   "nivel": "alto"
+  },
+  {
+   "id": 53,
+   "entrada": {
+    "faltas": -1.6224786797682231,
+    "horasEstudoSemana": 22.970730463487676,
+    "reprovacoesAnteriores": -0.3062080089408715,
+    "notaP1": 9.8
+   },
+   "modelo": "B",
+   "probabilidade": 8.625669307435132e-05,
+   "nivel": "baixo"
+  },
+  {
+   "id": 54,
+   "entrada": {
+    "faltas": 47.131682217783585,
+    "horasEstudoSemana": 19.04589360082588,
+    "reprovacoesAnteriores": 3.4973829319688337,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 55,
+   "entrada": {
+    "faltas": 30.0,
+    "horasEstudoSemana": 12.0,
+    "reprovacoesAnteriores": 5.0,
+    "notaP1": 6.953885797319542
+   },
+   "modelo": "B",
+   "probabilidade": 0.4418829812553733,
+   "nivel": "baixo"
+  },
+  {
+   "id": 56,
+   "entrada": {
+    "faltas": 12.0,
+    "horasEstudoSemana": 2.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9616554730214655,
+   "nivel": "alto"
+  },
+  {
+   "id": 57,
+   "entrada": {
+    "faltas": 19.0,
+    "horasEstudoSemana": 8.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": 2.1562706439979937
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999182749135196,
+   "nivel": "alto"
+  },
+  {
+   "id": 58,
+   "entrada": {
+    "faltas": 57.0,
+    "horasEstudoSemana": 23.0,
+    "reprovacoesAnteriores": 2.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9332271217989886,
+   "nivel": "alto"
+  },
+  {
+   "id": 59,
+   "entrada": {
+    "faltas": 50.15643177028559,
+    "horasEstudoSemana": 15.619858195122756,
+    "reprovacoesAnteriores": 4.630742795629542,
+    "notaP1": 2.0341785985544636
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999854903768088,
+   "nivel": "alto"
+  },
+  {
+   "id": 60,
+   "entrada": {
+    "faltas": 42.7680555501689,
+    "horasEstudoSemana": 3.464924014394395,
+    "reprovacoesAnteriores": 3.8635869017294873,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9916778449510639,
+   "nivel": "alto"
+  },
+  {
+   "id": 61,
+   "entrada": {
+    "faltas": 35.0,
+    "horasEstudoSemana": 1.0,
+    "reprovacoesAnteriores": 4.0,
+    "notaP1": 1.4
+   },
+   "modelo": "B",
+   "probabilidade": 0.999996651131965,
+   "nivel": "alto"
+  },
+  {
+   "id": 62,
+   "entrada": {
+    "faltas": 57.32721598409022,
+    "horasEstudoSemana": 19.623872754297608,
+    "reprovacoesAnteriores": 3.155774031264479
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 63,
+   "entrada": {
+    "faltas": 56.0,
+    "horasEstudoSemana": 5.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 0.39807825729904334
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999996697105823,
+   "nivel": "alto"
+  },
+  {
+   "id": 64,
+   "entrada": {
+    "faltas": 31.72178974570872,
+    "horasEstudoSemana": 13.455623878913942,
+    "reprovacoesAnteriores": 2.261896070868591
+   },
+   "modelo": "A",
+   "probabilidade": 0.9528085986330117,
+   "nivel": "alto"
+  },
+  {
+   "id": 65,
+   "entrada": {
+    "faltas": 46.95090657328433,
+    "horasEstudoSemana": 11.288136820536586,
+    "reprovacoesAnteriores": 3.1971540906582856,
+    "notaP1": -0.3605500773984529
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999998684186691,
+   "nivel": "alto"
+  },
+  {
+   "id": 66,
+   "entrada": {
+    "faltas": 0.7010857741999468,
+    "horasEstudoSemana": 15.762308696094252,
+    "reprovacoesAnteriores": 1.9302581055326562
+   },
+   "modelo": "A",
+   "probabilidade": 0.8124590836226424,
+   "nivel": "alto"
+  },
+  {
+   "id": 67,
+   "entrada": {
+    "faltas": 17.0,
+    "horasEstudoSemana": 22.0,
+    "reprovacoesAnteriores": 4.0,
+    "notaP1": 2.4021597228596807
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999660274325366,
+   "nivel": "alto"
+  },
+  {
+   "id": 68,
+   "entrada": {
+    "faltas": 5.0,
+    "horasEstudoSemana": 2.0,
+    "reprovacoesAnteriores": 6.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9842573374619678,
+   "nivel": "alto"
+  },
+  {
+   "id": 69,
+   "entrada": {
+    "faltas": 42.42957106402957,
+    "horasEstudoSemana": 12.930812761828298,
+    "reprovacoesAnteriores": 5.5529799078692355,
+    "notaP1": 3.2690326287315674
+   },
+   "modelo": "B",
+   "probabilidade": 0.9997479775854644,
+   "nivel": "alto"
+  },
+  {
+   "id": 70,
+   "entrada": {
+    "faltas": 59.0,
+    "horasEstudoSemana": 17.0,
+    "reprovacoesAnteriores": 6.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 71,
+   "entrada": {
+    "faltas": 36.40980245942849,
+    "horasEstudoSemana": 1.2918853150480398,
+    "reprovacoesAnteriores": 3.1178059997845446,
+    "notaP1": 4.360451465784452
+   },
+   "modelo": "B",
+   "probabilidade": 0.9968663386884177,
+   "nivel": "alto"
+  },
+  {
+   "id": 72,
+   "entrada": {
+    "faltas": 49.0,
+    "horasEstudoSemana": 6.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9591658050622515,
+   "nivel": "alto"
+  },
+  {
+   "id": 73,
+   "entrada": {
+    "faltas": 54.698723208511026,
+    "horasEstudoSemana": 19.094938956650928,
+    "reprovacoesAnteriores": -0.22588112302722652,
+    "notaP1": 2.8
+   },
+   "modelo": "B",
+   "probabilidade": 0.9992544289755152,
+   "nivel": "alto"
+  },
+  {
+   "id": 74,
+   "entrada": {
+    "faltas": 49.398277677960984,
+    "horasEstudoSemana": 0.8733273605273375,
+    "reprovacoesAnteriores": 5.993733113319671
+   },
+   "modelo": "A",
+   "probabilidade": 0.9932656179623938,
+   "nivel": "alto"
+  },
+  {
+   "id": 75,
+   "entrada": {
+    "faltas": 1.0,
+    "horasEstudoSemana": 22.0,
+    "reprovacoesAnteriores": -1.0,
+    "notaP1": 8.87475116969106
+   },
+   "modelo": "B",
+   "probabilidade": 0.0003912554939032514,
+   "nivel": "baixo"
+  },
+  {
+   "id": 76,
+   "entrada": {
+    "faltas": 8.0,
+    "horasEstudoSemana": 23.0,
+    "reprovacoesAnteriores": 4.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9701325419286827,
+   "nivel": "alto"
+  },
+  {
+   "id": 77,
+   "entrada": {
+    "faltas": -2.0,
+    "horasEstudoSemana": 14.0,
+    "reprovacoesAnteriores": 5.0,
+    "notaP1": 0.6
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999984664699895,
+   "nivel": "alto"
+  },
+  {
+   "id": 78,
+   "entrada": {
+    "faltas": 47.062650486708954,
+    "horasEstudoSemana": 23.050476614651572,
+    "reprovacoesAnteriores": 4.404758793730664
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 79,
+   "entrada": {
+    "faltas": -2.3901655294406825,
+    "horasEstudoSemana": 3.448116989414496,
+    "reprovacoesAnteriores": -0.12553424486049847,
+    "notaP1": 6.3
+   },
+   "modelo": "B",
+   "probabilidade": 0.12348893036891165,
+   "nivel": "baixo"
+  },
+  {
+   "id": 80,
+   "entrada": {
+    "faltas": 50.0,
+    "horasEstudoSemana": 2.0,
+    "reprovacoesAnteriores": 4.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9926613887422494,
+   "nivel": "alto"
+  },
+  {
+   "id": 81,
+   "entrada": {
+    "faltas": 41.0,
+    "horasEstudoSemana": 24.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": -1.4070922778776607
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999998684186691,
+   "nivel": "alto"
+  },
+  {
+   "id": 82,
+   "entrada": {
+    "faltas": 52.0,
+    "horasEstudoSemana": 17.0,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.4571594313635655,
+   "nivel": "medio"
+  },
+  {
+   "id": 83,
+   "entrada": {
+    "faltas": 58.70176667102251,
+    "horasEstudoSemana": 10.381137346379225,
+    "reprovacoesAnteriores": 4.488566638389855,
+    "notaP1": 0.031823565310695745
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999998583725224,
+   "nivel": "alto"
+  },
+  {
+   "id": 84,
+   "entrada": {
+    "faltas": 56.49158948127618,
+    "horasEstudoSemana": 6.136251077897384,
+    "reprovacoesAnteriores": 3.046120510652795
+   },
+   "modelo": "A",
+   "probabilidade": 0.9895362714459012,
+   "nivel": "alto"
+  },
+  {
+   "id": 85,
+   "entrada": {
+    "faltas": 56.0,
+    "horasEstudoSemana": 2.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": -0.33095463323157537
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999998684186691,
+   "nivel": "alto"
+  },
+  {
+   "id": 86,
+   "entrada": {
+    "faltas": 4.0,
+    "horasEstudoSemana": 6.0,
+    "reprovacoesAnteriores": 1.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.7130191075788184,
+   "nivel": "alto"
+  },
+  {
+   "id": 87,
+   "entrada": {
+    "faltas": 36.0,
+    "horasEstudoSemana": 9.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": 2.43857275844133
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999238375510067,
+   "nivel": "alto"
+  },
+  {
+   "id": 88,
+   "entrada": {
+    "faltas": -3.0,
+    "horasEstudoSemana": 9.0,
+    "reprovacoesAnteriores": 2.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.855008449846872,
+   "nivel": "alto"
+  },
+  {
+   "id": 89,
+   "entrada": {
+    "faltas": 31.77517352807486,
+    "horasEstudoSemana": 16.954058889980026,
+    "reprovacoesAnteriores": 3.5356393754084703,
+    "notaP1": 9.024051107803354
+   },
+   "modelo": "B",
+   "probabilidade": 0.006563277309101796,
+   "nivel": "baixo"
+  },
+  {
+   "id": 90,
+   "entrada": {
+    "faltas": 31.0,
+    "horasEstudoSemana": 10.0,
+    "reprovacoesAnteriores": 3.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9854424838528324,
+   "nivel": "alto"
+  },
+  {
+   "id": 91,
+   "entrada": {
+    "faltas": 42.885869751344316,
+    "horasEstudoSemana": 21.93287794154011,
+    "reprovacoesAnteriores": 5.447400381066341,
+    "notaP1": 9.19818575069371
+   },
+   "modelo": "B",
+   "probabilidade": 0.0043976654726237095,
+   "nivel": "baixo"
+  },
+  {
+   "id": 92,
+   "entrada": {
+    "faltas": 15.0,
+    "horasEstudoSemana": 21.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.928720205891251,
+   "nivel": "alto"
+  },
+  {
+   "id": 93,
+   "entrada": {
+    "faltas": 50.0,
+    "horasEstudoSemana": -0.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": 2.3945071772278492
+   },
+   "modelo": "B",
+   "probabilidade": 0.9998582455539532,
+   "nivel": "alto"
+  },
+  {
+   "id": 94,
+   "entrada": {
+    "faltas": 43.275016837130565,
+    "horasEstudoSemana": -1.6035632238780893,
+    "reprovacoesAnteriores": 4.790213971644805,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9932656179623938,
+   "nivel": "alto"
+  },
+  {
+   "id": 95,
+   "entrada": {
+    "faltas": 5.0,
+    "horasEstudoSemana": 14.0,
+    "reprovacoesAnteriores": -0.0,
+    "notaP1": 10.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.00012044663940015621,
+   "nivel": "baixo"
+  },
+  {
+   "id": 96,
+   "entrada": {
+    "faltas": 45.186817938048065,
+    "horasEstudoSemana": 6.395960767860688,
+    "reprovacoesAnteriores": 3.8136553441626475,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9893009999267015,
+   "nivel": "alto"
+  },
+  {
+   "id": 97,
+   "entrada": {
+    "faltas": 36.657761248100364,
+    "horasEstudoSemana": -1.7103535856567413,
+    "reprovacoesAnteriores": 0.4634036102156902,
+    "notaP1": 0.3226961502714709
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999982627107303,
+   "nivel": "alto"
+  },
+  {
+   "id": 98,
+   "entrada": {
+    "faltas": 49.359778885765465,
+    "horasEstudoSemana": 24.70659107245735,
+    "reprovacoesAnteriores": 2.891785996199139
+   },
+   "modelo": "A",
+   "probabilidade": 0.9799628239752147,
+   "nivel": "alto"
+  },
+  {
+   "id": 99,
+   "entrada": {
+    "faltas": 4.0,
+    "horasEstudoSemana": 10.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": 4.3
+   },
+   "modelo": "B",
+   "probabilidade": 0.9876003863213547,
+   "nivel": "alto"
+  },
+  {
+   "id": 100,
+   "entrada": {
+    "faltas": 25.506250722376084,
+    "horasEstudoSemana": 2.0681702929574852,
+    "reprovacoesAnteriores": 0.26648656561607686,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.7430604990782792,
+   "nivel": "alto"
+  },
+  {
+   "id": 101,
+   "entrada": {
+    "faltas": 10.135398521340907,
+    "horasEstudoSemana": 5.885601918492266,
+    "reprovacoesAnteriores": 2.431382796811105,
+    "notaP1": -0.8223853162036516
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999997063212277,
+   "nivel": "alto"
+  },
+  {
+   "id": 102,
+   "entrada": {
+    "faltas": 10.838384513621381,
+    "horasEstudoSemana": 20.77688638858861,
+    "reprovacoesAnteriores": 3.463120903349213
+   },
+   "modelo": "A",
+   "probabilidade": 0.9753926688211054,
+   "nivel": "alto"
+  },
+  {
+   "id": 103,
+   "entrada": {
+    "faltas": 44.58869623756939,
+    "horasEstudoSemana": -0.43107099352092204,
+    "reprovacoesAnteriores": 1.5662586945282868,
+    "notaP1": 9.822704226020612
+   },
+   "modelo": "B",
+   "probabilidade": 0.0007788600069245894,
+   "nivel": "baixo"
+  },
+  {
+   "id": 104,
+   "entrada": {
+    "faltas": 26.367213058174105,
+    "horasEstudoSemana": 18.752944915403237,
+    "reprovacoesAnteriores": 4.964108618168184
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 105,
+   "entrada": {
+    "faltas": 33.0,
+    "horasEstudoSemana": 21.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": -0.5302839774550119
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999994411014888,
+   "nivel": "alto"
+  },
+  {
+   "id": 106,
+   "entrada": {
+    "faltas": 21.0,
+    "horasEstudoSemana": 23.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 107,
+   "entrada": {
+    "faltas": 7.0,
+    "horasEstudoSemana": -1.0,
+    "reprovacoesAnteriores": 5.0,
+    "notaP1": 6.378680681808312
+   },
+   "modelo": "B",
+   "probabilidade": 0.6213514567504661,
+   "nivel": "medio"
+  },
+  {
+   "id": 108,
+   "entrada": {
+    "faltas": -4.524560340953983,
+    "horasEstudoSemana": 5.506596878221973,
+    "reprovacoesAnteriores": 3.9212342598922483
+   },
+   "modelo": "A",
+   "probabilidade": 0.9701508402957559,
+   "nivel": "alto"
+  },
+  {
+   "id": 109,
+   "entrada": {
+    "faltas": 35.32325112777286,
+    "horasEstudoSemana": 10.892658587948786,
+    "reprovacoesAnteriores": 4.330027942288053,
+    "notaP1": 9.6
+   },
+   "modelo": "B",
+   "probabilidade": 0.0021935040188414117,
+   "nivel": "baixo"
+  },
+  {
+   "id": 110,
+   "entrada": {
+    "faltas": 45.830336097981515,
+    "horasEstudoSemana": 21.403638833072016,
+    "reprovacoesAnteriores": -0.20127150171453967,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.4571594313635655,
+   "nivel": "medio"
+  },
+  {
+   "id": 111,
+   "entrada": {
+    "faltas": 30.951747156732885,
+    "horasEstudoSemana": 15.660765056023632,
+    "reprovacoesAnteriores": 5.788705816938986,
+    "notaP1": 8.272548964130827
+   },
+   "modelo": "B",
+   "probabilidade": 0.03618582291253975,
+   "nivel": "baixo"
+  },
+  {
+   "id": 112,
+   "entrada": {
+    "faltas": 44.0,
+    "horasEstudoSemana": 7.0,
+    "reprovacoesAnteriores": -0.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.5648518510037854,
+   "nivel": "alto"
+  },
+  {
+   "id": 113,
+   "entrada": {
+    "faltas": 26.830483218098884,
+    "horasEstudoSemana": 24.609584576363005,
+    "reprovacoesAnteriores": 2.254814193355571,
+    "notaP1": 9.111550107839616
+   },
+   "modelo": "B",
+   "probabilidade": 0.003138482594469764,
+   "nivel": "baixo"
+  },
+  {
+   "id": 114,
+   "entrada": {
+    "faltas": 0.5132527002690841,
+    "horasEstudoSemana": 12.997466173719626,
+    "reprovacoesAnteriores": 4.614418508900069
+   },
+   "modelo": "A",
+   "probabilidade": 0.9505188146793568,
+   "nivel": "alto"
+  },
+  {
+   "id": 115,
+   "entrada": {
+    "faltas": -3.0,
+    "horasEstudoSemana": 8.0,
+    "reprovacoesAnteriores": -1.0,
+    "notaP1": 7.9856147483637745
+   },
+   "modelo": "B",
+   "probabilidade": 0.002851979755383498,
+   "nivel": "baixo"
+  },
+  {
+   "id": 116,
+   "entrada": {
+    "faltas": 45.29184437885571,
+    "horasEstudoSemana": 21.367326797502898,
+    "reprovacoesAnteriores": 4.176020279335569,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 117,
+   "entrada": {
+    "faltas": 10.0,
+    "horasEstudoSemana": 15.0,
+    "reprovacoesAnteriores": 5.0,
+    "notaP1": 7.4820235911015605
+   },
+   "modelo": "B",
+   "probabilidade": 0.1352567899970669,
+   "nivel": "baixo"
+  },
+  {
+   "id": 118,
+   "entrada": {
+    "faltas": -3.0755262066401414,
+    "horasEstudoSemana": 8.836600053941474,
+    "reprovacoesAnteriores": 5.269444169685878,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9605754104177989,
+   "nivel": "alto"
+  },
+  {
+   "id": 119,
+   "entrada": {
+    "faltas": 50.0,
+    "horasEstudoSemana": 7.0,
+    "reprovacoesAnteriores": 5.0,
+    "notaP1": 3.5571609484696776
+   },
+   "modelo": "B",
+   "probabilidade": 0.9995095011026897,
+   "nivel": "alto"
+  },
+  {
+   "id": 120,
+   "entrada": {
+    "faltas": 13.0,
+    "horasEstudoSemana": 22.0,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.40558326260551447,
+   "nivel": "medio"
+  },
+  {
+   "id": 121,
+   "entrada": {
+    "faltas": 42.0,
+    "horasEstudoSemana": 20.0,
+    "reprovacoesAnteriores": 6.0,
+    "notaP1": -0.08450210758523191
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999998684186691,
+   "nivel": "alto"
+  },
+  {
+   "id": 122,
+   "entrada": {
+    "faltas": 32.366675425497185,
+    "horasEstudoSemana": 24.934661006098764,
+    "reprovacoesAnteriores": 3.9061670708446092,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 123,
+   "entrada": {
+    "faltas": 54.0,
+    "horasEstudoSemana": 11.0,
+    "reprovacoesAnteriores": -0.0,
+    "notaP1": 0.8277065276429418
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999921930974066,
+   "nivel": "alto"
+  },
+  {
+   "id": 124,
+   "entrada": {
+    "faltas": -4.0,
+    "horasEstudoSemana": 10.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9565811251311576,
+   "nivel": "alto"
+  },
+  {
+   "id": 125,
+   "entrada": {
+    "faltas": 57.0,
+    "horasEstudoSemana": 18.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 2.4
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999661966362127,
+   "nivel": "alto"
+  },
+  {
+   "id": 126,
+   "entrada": {
+    "faltas": 16.14727748358401,
+    "horasEstudoSemana": 22.54474998941961,
+    "reprovacoesAnteriores": 2.7067943869955067
+   },
+   "modelo": "A",
+   "probabilidade": 0.9741710783869241,
+   "nivel": "alto"
+  },
+  {
+   "id": 127,
+   "entrada": {
+    "faltas": 37.0,
+    "horasEstudoSemana": 6.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": 10.240401114071304
+   },
+   "modelo": "B",
+   "probabilidade": 0.0005172833892445305,
+   "nivel": "baixo"
+  },
+  {
+   "id": 128,
+   "entrada": {
+    "faltas": 13.411050661257416,
+    "horasEstudoSemana": 13.160213649188385,
+    "reprovacoesAnteriores": 4.543820975989618,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9793724863734602,
+   "nivel": "alto"
+  },
+  {
+   "id": 129,
+   "entrada": {
+    "faltas": 25.956725058137167,
+    "horasEstudoSemana": 24.85694722124567,
+    "reprovacoesAnteriores": 3.7221823388531687,
+    "notaP1": 7.9
+   },
+   "modelo": "B",
+   "probabilidade": 0.08159206303759563,
+   "nivel": "baixo"
+  },
+  {
+   "id": 130,
+   "entrada": {
+    "faltas": 7.036657421981893,
+    "horasEstudoSemana": 13.17860981091445,
+    "reprovacoesAnteriores": -0.2867408987981859
+   },
+   "modelo": "A",
+   "probabilidade": 0.30989190884472095,
+   "nivel": "baixo"
+  },
+  {
+   "id": 131,
+   "entrada": {
+    "faltas": 28.327584179507234,
+    "horasEstudoSemana": 9.690257307429714,
+    "reprovacoesAnteriores": -0.7491007400728578,
+    "notaP1": -1.424892693732143
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999988481335554,
+   "nivel": "alto"
+  },
+  {
+   "id": 132,
+   "entrada": {
+    "faltas": 10.994329747821,
+    "horasEstudoSemana": -0.23067828420367453,
+    "reprovacoesAnteriores": 2.1858248968823366,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9706600244905306,
+   "nivel": "alto"
+  },
+  {
+   "id": 133,
+   "entrada": {
+    "faltas": -2.0,
+    "horasEstudoSemana": 1.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": 0.8982875813473674
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999937011280751,
+   "nivel": "alto"
+  },
+  {
+   "id": 134,
+   "entrada": {
+    "faltas": 15.0,
+    "horasEstudoSemana": 9.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9441064991512386,
+   "nivel": "alto"
+  },
+  {
+   "id": 135,
+   "entrada": {
+    "faltas": 51.0,
+    "horasEstudoSemana": -2.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 4.038578282050295
+   },
+   "modelo": "B",
+   "probabilidade": 0.9985086413439347,
+   "nivel": "alto"
+  },
+  {
+   "id": 136,
+   "entrada": {
+    "faltas": 46.0,
+    "horasEstudoSemana": 21.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.7743054810329362,
+   "nivel": "alto"
+  },
+  {
+   "id": 137,
+   "entrada": {
+    "faltas": 26.0,
+    "horasEstudoSemana": 16.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": 0.5
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999982242984241,
+   "nivel": "alto"
+  },
+  {
+   "id": 138,
+   "entrada": {
+    "faltas": 25.0,
+    "horasEstudoSemana": 17.0,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.4571594313635655,
+   "nivel": "medio"
+  },
+  {
+   "id": 139,
+   "entrada": {
+    "faltas": 55.0,
+    "horasEstudoSemana": -2.0,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": 6.682090012796149
+   },
+   "modelo": "B",
+   "probabilidade": 0.14496438070978707,
+   "nivel": "baixo"
+  },
+  {
+   "id": 140,
+   "entrada": {
+    "faltas": 10.706529068040576,
+    "horasEstudoSemana": 13.368725361628274,
+    "reprovacoesAnteriores": 3.1313676793628833,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9751696589666127,
+   "nivel": "alto"
+  },
+  {
+   "id": 141,
+   "entrada": {
+    "faltas": 50.46901485725384,
+    "horasEstudoSemana": 14.716215333528297,
+    "reprovacoesAnteriores": 0.13920440273470325,
+    "notaP1": 2.5
+   },
+   "modelo": "B",
+   "probabilidade": 0.9996629268614922,
+   "nivel": "alto"
+  },
+  {
+   "id": 142,
+   "entrada": {
+    "faltas": 54.72158925867426,
+    "horasEstudoSemana": 10.27035061806376,
+    "reprovacoesAnteriores": 3.2239711803332503,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.985103043626937,
+   "nivel": "alto"
+  },
+  {
+   "id": 143,
+   "entrada": {
+    "faltas": 47.85535747830733,
+    "horasEstudoSemana": 6.59677618136841,
+    "reprovacoesAnteriores": 4.594494655690437,
+    "notaP1": 3.796365313049309
+   },
+   "modelo": "B",
+   "probabilidade": 0.9991475677084493,
+   "nivel": "alto"
+  },
+  {
+   "id": 144,
+   "entrada": {
+    "faltas": 16.0,
+    "horasEstudoSemana": 0.0,
+    "reprovacoesAnteriores": -1.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.6856950781174663,
+   "nivel": "alto"
+  },
+  {
+   "id": 145,
+   "entrada": {
+    "faltas": 5.756704242815378,
+    "horasEstudoSemana": 17.57994966297346,
+    "reprovacoesAnteriores": 3.9566386497851154,
+    "notaP1": 10.460272399647737
+   },
+   "modelo": "B",
+   "probabilidade": 0.0011079516431475177,
+   "nivel": "baixo"
+  },
+  {
+   "id": 146,
+   "entrada": {
+    "faltas": 33.598985621849096,
+    "horasEstudoSemana": 1.4027112271589162,
+    "reprovacoesAnteriores": 0.00603063018873895,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.6799827260079945,
+   "nivel": "alto"
+  },
+  {
+   "id": 147,
+   "entrada": {
+    "faltas": 28.0,
+    "horasEstudoSemana": 25.0,
+    "reprovacoesAnteriores": -1.0,
+    "notaP1": 5.8
+   },
+   "modelo": "B",
+   "probabilidade": 0.5657935521545411,
+   "nivel": "medio"
+  },
+  {
+   "id": 148,
+   "entrada": {
+    "faltas": 3.2491484087033538,
+    "horasEstudoSemana": 22.227159393360527,
+    "reprovacoesAnteriores": 5.162662100893845
+   },
+   "modelo": "A",
+   "probabilidade": 0.9588044809000108,
+   "nivel": "alto"
+  },
+  {
+   "id": 149,
+   "entrada": {
+    "faltas": 13.0,
+    "horasEstudoSemana": -1.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 9.707432475796418
+   },
+   "modelo": "B",
+   "probabilidade": 0.0017959795295417267,
+   "nivel": "baixo"
+  },
+  {
+   "id": 150,
+   "entrada": {
+    "faltas": -3.819564645566336,
+    "horasEstudoSemana": 14.084271916514641,
+    "reprovacoesAnteriores": 0.6189637778079657,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.39534027405171607,
+   "nivel": "medio"
+  },
+  {
+   "id": 151,
+   "entrada": {
+    "faltas": 34.70005866030219,
+    "horasEstudoSemana": 12.94560268241951,
+    "reprovacoesAnteriores": 1.7731655004147422,
+    "notaP1": 5.7
+   },
+   "modelo": "B",
+   "probabilidade": 0.8554755617416318,
+   "nivel": "alto"
+  },
+  {
+   "id": 152,
+   "entrada": {
+    "faltas": 44.297445417009016,
+    "horasEstudoSemana": 24.552261051809314,
+    "reprovacoesAnteriores": 1.9349067153056358,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.927299187748402,
+   "nivel": "alto"
+  },
+  {
+   "id": 153,
+   "entrada": {
+    "faltas": 47.0,
+    "horasEstudoSemana": 12.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": 4.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9971923488362974,
+   "nivel": "alto"
+  },
+  {
+   "id": 154,
+   "entrada": {
+    "faltas": 39.0,
+    "horasEstudoSemana": 2.0,
+    "reprovacoesAnteriores": 6.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9926613887422494,
+   "nivel": "alto"
+  },
+  {
+   "id": 155,
+   "entrada": {
+    "faltas": 51.0,
+    "horasEstudoSemana": 23.0,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": 8.8
+   },
+   "modelo": "B",
+   "probabilidade": 0.001265279695594652,
+   "nivel": "baixo"
+  },
+  {
+   "id": 156,
+   "entrada": {
+    "faltas": 19.63842517742484,
+    "horasEstudoSemana": 11.959526144934589,
+    "reprovacoesAnteriores": 4.192014873638144
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827987354319385,
+   "nivel": "alto"
+  },
+  {
+   "id": 157,
+   "entrada": {
+    "faltas": 32.04569821169921,
+    "horasEstudoSemana": 0.8246076137289307,
+    "reprovacoesAnteriores": 5.32781303614628,
+    "notaP1": 1.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999986717835123,
+   "nivel": "alto"
+  },
+  {
+   "id": 158,
+   "entrada": {
+    "faltas": 8.285828860292897,
+    "horasEstudoSemana": 18.077209857906603,
+    "reprovacoesAnteriores": -0.838019337926375,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.328939254752203,
+   "nivel": "baixo"
+  },
+  {
+   "id": 159,
+   "entrada": {
+    "faltas": 42.0,
+    "horasEstudoSemana": 22.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": 6.1338512324727095
+   },
+   "modelo": "B",
+   "probabilidade": 0.718937799201261,
+   "nivel": "medio"
+  },
+  {
+   "id": 160,
+   "entrada": {
+    "faltas": 22.0,
+    "horasEstudoSemana": 14.0,
+    "reprovacoesAnteriores": 6.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 161,
+   "entrada": {
+    "faltas": 20.0,
+    "horasEstudoSemana": 9.0,
+    "reprovacoesAnteriores": -0.0,
+    "notaP1": 2.7526885589246373
+   },
+   "modelo": "B",
+   "probabilidade": 0.999331627870752,
+   "nivel": "alto"
+  },
+  {
+   "id": 162,
+   "entrada": {
+    "faltas": 57.06839547062749,
+    "horasEstudoSemana": 4.577112124682401,
+    "reprovacoesAnteriores": -0.3075284642662438
+   },
+   "modelo": "A",
+   "probabilidade": 0.6155102511864362,
+   "nivel": "alto"
+  },
+  {
+   "id": 163,
+   "entrada": {
+    "faltas": 13.07736819664671,
+    "horasEstudoSemana": 3.456378744427905,
+    "reprovacoesAnteriores": 0.3003629440976101,
+    "notaP1": 1.632157757963479
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999509519673266,
+   "nivel": "alto"
+  },
+  {
+   "id": 164,
+   "entrada": {
+    "faltas": -2.063747395687285,
+    "horasEstudoSemana": 11.00026618880958,
+    "reprovacoesAnteriores": 5.715326433449259,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.952840687943949,
+   "nivel": "alto"
+  },
+  {
+   "id": 165,
+   "entrada": {
+    "faltas": 2.194984811925048,
+    "horasEstudoSemana": 4.815779844838857,
+    "reprovacoesAnteriores": 1.063417647021799,
+    "notaP1": 9.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.0006842572895283662,
+   "nivel": "baixo"
+  },
+  {
+   "id": 166,
+   "entrada": {
+    "faltas": 59.0,
+    "horasEstudoSemana": 25.0,
+    "reprovacoesAnteriores": 6.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 167,
+   "entrada": {
+    "faltas": 14.79032422094214,
+    "horasEstudoSemana": 12.928252859740459,
+    "reprovacoesAnteriores": -0.3211547790616449,
+    "notaP1": 5.593101632230869
+   },
+   "modelo": "B",
+   "probabilidade": 0.6597692879509929,
+   "nivel": "medio"
+  },
+  {
+   "id": 168,
+   "entrada": {
+    "faltas": 5.745236018873925,
+    "horasEstudoSemana": 4.837897808805328,
+    "reprovacoesAnteriores": 0.12218417487580635
+   },
+   "modelo": "A",
+   "probabilidade": 0.47505587677679484,
+   "nivel": "medio"
+  },
+  {
+   "id": 169,
+   "entrada": {
+    "faltas": 43.0,
+    "horasEstudoSemana": 6.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": 7.7
+   },
+   "modelo": "B",
+   "probabilidade": 0.06406261630213055,
+   "nivel": "baixo"
+  },
+  {
+   "id": 170,
+   "entrada": {
+    "faltas": 8.44287928841206,
+    "horasEstudoSemana": 23.421549131928675,
+    "reprovacoesAnteriores": -0.15541263789419524,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.3313759576813264,
+   "nivel": "baixo"
+  },
+  {
+   "id": 171,
+   "entrada": {
+    "faltas": 12.0,
+    "horasEstudoSemana": 21.0,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": 1.4336256223249348
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999586128190553,
+   "nivel": "alto"
+  },
+  {
+   "id": 172,
+   "entrada": {
+    "faltas": 41.0,
+    "horasEstudoSemana": 21.0,
+    "reprovacoesAnteriores": 5.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 173,
+   "entrada": {
+    "faltas": 11.146416251267347,
+    "horasEstudoSemana": 4.609505541853927,
+    "reprovacoesAnteriores": 0.12877843996346883,
+    "notaP1": 7.8
+   },
+   "modelo": "B",
+   "probabilidade": 0.01004848586988098,
+   "nivel": "baixo"
+  },
+  {
+   "id": 174,
+   "entrada": {
+    "faltas": 28.647998883702385,
+    "horasEstudoSemana": 11.246413718820541,
+    "reprovacoesAnteriores": 2.708219663277486,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9758094049748263,
+   "nivel": "alto"
+  },
+  {
+   "id": 175,
+   "entrada": {
+    "faltas": 4.0,
+    "horasEstudoSemana": 1.0,
+    "reprovacoesAnteriores": 6.0,
+    "notaP1": 1.6
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999881491493865,
+   "nivel": "alto"
+  },
+  {
+   "id": 176,
+   "entrada": {
+    "faltas": 31.0,
+    "horasEstudoSemana": 4.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.8726994870553113,
+   "nivel": "alto"
+  },
+  {
+   "id": 177,
+   "entrada": {
+    "faltas": 55.0,
+    "horasEstudoSemana": 7.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 5.446405278844954
+   },
+   "modelo": "B",
+   "probabilidade": 0.9627350036602418,
+   "nivel": "alto"
+  },
+  {
+   "id": 178,
+   "entrada": {
+    "faltas": 7.1705313999971985,
+    "horasEstudoSemana": 24.692305260028565,
+    "reprovacoesAnteriores": 4.72815508092704,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9683994504679417,
+   "nivel": "alto"
+  },
+  {
+   "id": 179,
+   "entrada": {
+    "faltas": 5.0,
+    "horasEstudoSemana": 23.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": 9.12239842694238
+   },
+   "modelo": "B",
+   "probabilidade": 0.0005940167864964334,
+   "nivel": "baixo"
+  },
+  {
+   "id": 180,
+   "entrada": {
+    "faltas": 35.0,
+    "horasEstudoSemana": 18.0,
+    "reprovacoesAnteriores": 5.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 181,
+   "entrada": {
+    "faltas": 23.469324189824217,
+    "horasEstudoSemana": 15.253368530132445,
+    "reprovacoesAnteriores": -0.983838591892806,
+    "notaP1": -1.1311165084378267
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999988481335554,
+   "nivel": "alto"
+  },
+  {
+   "id": 182,
+   "entrada": {
+    "faltas": 24.787032699873407,
+    "horasEstudoSemana": 1.4838115439151274,
+    "reprovacoesAnteriores": 0.06628697110302983,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.6966315850720073,
+   "nivel": "alto"
+  },
+  {
+   "id": 183,
+   "entrada": {
+    "faltas": 55.0,
+    "horasEstudoSemana": 7.0,
+    "reprovacoesAnteriores": 4.0,
+    "notaP1": 6.395734994023865
+   },
+   "modelo": "B",
+   "probabilidade": 0.7420983475743543,
+   "nivel": "alto"
+  },
+  {
+   "id": 184,
+   "entrada": {
+    "faltas": 26.0,
+    "horasEstudoSemana": 24.0,
+    "reprovacoesAnteriores": 1.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.7743054810329362,
+   "nivel": "alto"
+  },
+  {
+   "id": 185,
+   "entrada": {
+    "faltas": 49.99049148501407,
+    "horasEstudoSemana": -0.9131490216220586,
+    "reprovacoesAnteriores": 2.147428818958764,
+    "notaP1": 9.9
+   },
+   "modelo": "B",
+   "probabilidade": 0.0011852514839660138,
+   "nivel": "baixo"
+  },
+  {
+   "id": 186,
+   "entrada": {
+    "faltas": 29.541897753820848,
+    "horasEstudoSemana": 15.819884407631083,
+    "reprovacoesAnteriores": 1.117361967965497,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.8018070411894768,
+   "nivel": "alto"
+  },
+  {
+   "id": 187,
+   "entrada": {
+    "faltas": 43.003196324630856,
+    "horasEstudoSemana": 8.884785511215211,
+    "reprovacoesAnteriores": 2.9327325104409954,
+    "notaP1": 10.699208576733119
+   },
+   "modelo": "B",
+   "probabilidade": 0.002089570396607224,
+   "nivel": "baixo"
+  },
+  {
+   "id": 188,
+   "entrada": {
+    "faltas": 22.0,
+    "horasEstudoSemana": 15.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.7743054810329362,
+   "nivel": "alto"
+  },
+  {
+   "id": 189,
+   "entrada": {
+    "faltas": 3.1774561902985408,
+    "horasEstudoSemana": 0.47653933459318054,
+    "reprovacoesAnteriores": 3.6724294620273055,
+    "notaP1": -1.7232697652023166
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999996901932467,
+   "nivel": "alto"
+  },
+  {
+   "id": 190,
+   "entrada": {
+    "faltas": 16.225544773665696,
+    "horasEstudoSemana": 3.3408658759983165,
+    "reprovacoesAnteriores": 4.4470599578080865,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9917659738670058,
+   "nivel": "alto"
+  },
+  {
+   "id": 191,
+   "entrada": {
+    "faltas": 38.0,
+    "horasEstudoSemana": 1.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": 7.44631166288989
+   },
+   "modelo": "B",
+   "probabilidade": 0.05634113781607941,
+   "nivel": "baixo"
+  },
+  {
+   "id": 192,
+   "entrada": {
+    "faltas": 54.17124916204141,
+    "horasEstudoSemana": 3.4681050139530214,
+    "reprovacoesAnteriores": 2.7945532446550345
+   },
+   "modelo": "A",
+   "probabilidade": 0.9889218209376112,
+   "nivel": "alto"
+  },
+  {
+   "id": 193,
+   "entrada": {
+    "faltas": 35.0,
+    "horasEstudoSemana": 5.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 4.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9986357251374277,
+   "nivel": "alto"
+  },
+  {
+   "id": 194,
+   "entrada": {
+    "faltas": 39.55280184946592,
+    "horasEstudoSemana": -1.372855276637521,
+    "reprovacoesAnteriores": 1.8004301229432875
+   },
+   "modelo": "A",
+   "probabilidade": 0.9647327092159275,
+   "nivel": "alto"
+  },
+  {
+   "id": 195,
+   "entrada": {
+    "faltas": 24.0,
+    "horasEstudoSemana": 23.0,
+    "reprovacoesAnteriores": 5.0,
+    "notaP1": 4.857539585294478
+   },
+   "modelo": "B",
+   "probabilidade": 0.9901770532195384,
+   "nivel": "alto"
+  },
+  {
+   "id": 196,
+   "entrada": {
+    "faltas": 36.093162507466054,
+    "horasEstudoSemana": 7.021004207886401,
+    "reprovacoesAnteriores": 0.7094350053612177
+   },
+   "modelo": "A",
+   "probabilidade": 0.7782520015849345,
+   "nivel": "alto"
+  },
+  {
+   "id": 197,
+   "entrada": {
+    "faltas": 49.815987574528634,
+    "horasEstudoSemana": 24.411519630643156,
+    "reprovacoesAnteriores": 4.214940680457819,
+    "notaP1": 4.8
+   },
+   "modelo": "B",
+   "probabilidade": 0.9913900736952896,
+   "nivel": "alto"
+  },
+  {
+   "id": 198,
+   "entrada": {
+    "faltas": 25.0,
+    "horasEstudoSemana": 4.0,
+    "reprovacoesAnteriores": 4.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9912868953626265,
+   "nivel": "alto"
+  },
+  {
+   "id": 199,
+   "entrada": {
+    "faltas": 33.08748931624356,
+    "horasEstudoSemana": 9.069524482076165,
+    "reprovacoesAnteriores": 0.5319962615624254,
+    "notaP1": 1.7
+   },
+   "modelo": "B",
+   "probabilidade": 0.999960076444241,
+   "nivel": "alto"
+  },
+  {
+   "id": 200,
+   "entrada": {
+    "faltas": -4.512042868000009,
+    "horasEstudoSemana": 7.07550915029309,
+    "reprovacoesAnteriores": 4.582575849765268,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9659582739805803,
+   "nivel": "alto"
+  },
+  {
+   "id": 201,
+   "entrada": {
+    "faltas": 45.331833576898326,
+    "horasEstudoSemana": 1.1240125173545952,
+    "reprovacoesAnteriores": 1.7304381310957044,
+    "notaP1": 0.15549015608677008
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999995278842406,
+   "nivel": "alto"
+  },
+  {
+   "id": 202,
+   "entrada": {
+    "faltas": 22.482021615541576,
+    "horasEstudoSemana": 14.73105020118626,
+    "reprovacoesAnteriores": 5.530305476892773,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 203,
+   "entrada": {
+    "faltas": 3.9698386276138464,
+    "horasEstudoSemana": 19.349925295191834,
+    "reprovacoesAnteriores": 0.8944250658960233,
+    "notaP1": -0.4341727666705195
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999986528827098,
+   "nivel": "alto"
+  },
+  {
+   "id": 204,
+   "entrada": {
+    "faltas": 49.11440352006046,
+    "horasEstudoSemana": 2.761622260218048,
+    "reprovacoesAnteriores": 1.9644677627575766
+   },
+   "modelo": "A",
+   "probabilidade": 0.9672913525072268,
+   "nivel": "alto"
+  },
+  {
+   "id": 205,
+   "entrada": {
+    "faltas": 39.600589514984776,
+    "horasEstudoSemana": 15.62254184146989,
+    "reprovacoesAnteriores": 5.944294038696384,
+    "notaP1": -0.6672127825479042
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999998684186691,
+   "nivel": "alto"
+  },
+  {
+   "id": 206,
+   "entrada": {
+    "faltas": 42.0,
+    "horasEstudoSemana": 24.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.7743054810329362,
+   "nivel": "alto"
+  },
+  {
+   "id": 207,
+   "entrada": {
+    "faltas": -1.657754953799592,
+    "horasEstudoSemana": 16.15113964303301,
+    "reprovacoesAnteriores": 1.4733638654792744,
+    "notaP1": 8.2
+   },
+   "modelo": "B",
+   "probabilidade": 0.005031250072481777,
+   "nivel": "baixo"
+  },
+  {
+   "id": 208,
+   "entrada": {
+    "faltas": 22.08328987259221,
+    "horasEstudoSemana": 6.681733420504287,
+    "reprovacoesAnteriores": 4.241745457669384,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9890360682236728,
+   "nivel": "alto"
+  },
+  {
+   "id": 209,
+   "entrada": {
+    "faltas": 53.0,
+    "horasEstudoSemana": 2.0,
+    "reprovacoesAnteriores": 5.0,
+    "notaP1": 5.473760185835445
+   },
+   "modelo": "B",
+   "probabilidade": 0.9603984528240846,
+   "nivel": "alto"
+  },
+  {
+   "id": 210,
+   "entrada": {
+    "faltas": -1.0,
+    "horasEstudoSemana": -1.0,
+    "reprovacoesAnteriores": -1.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4152162754224263,
+   "nivel": "medio"
+  },
+  {
+   "id": 211,
+   "entrada": {
+    "faltas": -3.0,
+    "horasEstudoSemana": 16.0,
+    "reprovacoesAnteriores": 5.0,
+    "notaP1": 10.051213630687505
+   },
+   "modelo": "B",
+   "probabilidade": 0.0007545894406282548,
+   "nivel": "baixo"
+  },
+  {
+   "id": 212,
+   "entrada": {
+    "faltas": 49.0,
+    "horasEstudoSemana": 13.0,
+    "reprovacoesAnteriores": 5.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 213,
+   "entrada": {
+    "faltas": 42.956841146914236,
+    "horasEstudoSemana": 4.951202901747011,
+    "reprovacoesAnteriores": 4.266302401034869,
+    "notaP1": 4.6
+   },
+   "modelo": "B",
+   "probabilidade": 0.9945603496277108,
+   "nivel": "alto"
+  },
+  {
+   "id": 214,
+   "entrada": {
+    "faltas": 18.913782114418144,
+    "horasEstudoSemana": 3.918108844923073,
+    "reprovacoesAnteriores": 0.45865539004510514,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.7634651409271322,
+   "nivel": "alto"
+  },
+  {
+   "id": 215,
+   "entrada": {
+    "faltas": 0.5888527572114333,
+    "horasEstudoSemana": 2.7598668555975143,
+    "reprovacoesAnteriores": 0.22742558017745318,
+    "notaP1": 11.865438403046754
+   },
+   "modelo": "B",
+   "probabilidade": 0.00010575245537747093,
+   "nivel": "baixo"
+  },
+  {
+   "id": 216,
+   "entrada": {
+    "faltas": 4.0,
+    "horasEstudoSemana": 16.0,
+    "reprovacoesAnteriores": 2.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.8575963171690653,
+   "nivel": "alto"
+  },
+  {
+   "id": 217,
+   "entrada": {
+    "faltas": 58.0,
+    "horasEstudoSemana": 22.0,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": 2.047170142934684
+   },
+   "modelo": "B",
+   "probabilidade": 0.9998691244937484,
+   "nivel": "alto"
+  },
+  {
+   "id": 218,
+   "entrada": {
+    "faltas": 42.757133500737694,
+    "horasEstudoSemana": 13.293357571860406,
+    "reprovacoesAnteriores": 2.8563613794328204
+   },
+   "modelo": "A",
+   "probabilidade": 0.9789621342719372,
+   "nivel": "alto"
+  },
+  {
+   "id": 219,
+   "entrada": {
+    "faltas": -3.0,
+    "horasEstudoSemana": -1.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 3.861185222407223
+   },
+   "modelo": "B",
+   "probabilidade": 0.9971231536816852,
+   "nivel": "alto"
+  },
+  {
+   "id": 220,
+   "entrada": {
+    "faltas": 44.0,
+    "horasEstudoSemana": 20.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 221,
+   "entrada": {
+    "faltas": 28.924700600001472,
+    "horasEstudoSemana": 6.498239701238287,
+    "reprovacoesAnteriores": 2.9486659593305604,
+    "notaP1": -1.9850554896815387
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999998634421325,
+   "nivel": "alto"
+  },
+  {
+   "id": 222,
+   "entrada": {
+    "faltas": 9.0,
+    "horasEstudoSemana": 22.0,
+    "reprovacoesAnteriores": 4.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9720996794806003,
+   "nivel": "alto"
+  },
+  {
+   "id": 223,
+   "entrada": {
+    "faltas": 26.0,
+    "horasEstudoSemana": 11.0,
+    "reprovacoesAnteriores": 6.0,
+    "notaP1": 6.200798552166114
+   },
+   "modelo": "B",
+   "probabilidade": 0.8187038220600255,
+   "nivel": "alto"
+  },
+  {
+   "id": 224,
+   "entrada": {
+    "faltas": 8.0,
+    "horasEstudoSemana": 16.0,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.3245280936361796,
+   "nivel": "baixo"
+  },
+  {
+   "id": 225,
+   "entrada": {
+    "faltas": 22.477712227684044,
+    "horasEstudoSemana": 2.755734077673157,
+    "reprovacoesAnteriores": -0.05715582553656884,
+    "notaP1": 3.0506216112555506
+   },
+   "modelo": "B",
+   "probabilidade": 0.9986699197925025,
+   "nivel": "alto"
+  },
+  {
+   "id": 226,
+   "entrada": {
+    "faltas": -1.4074233824202036,
+    "horasEstudoSemana": 7.648979834555462,
+    "reprovacoesAnteriores": 0.8536502412510576,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.5698445152627875,
+   "nivel": "alto"
+  },
+  {
+   "id": 227,
+   "entrada": {
+    "faltas": 53.0,
+    "horasEstudoSemana": 23.0,
+    "reprovacoesAnteriores": -0.0,
+    "notaP1": 6.673969588344368
+   },
+   "modelo": "B",
+   "probabilidade": 0.14730697872220205,
+   "nivel": "baixo"
+  },
+  {
+   "id": 228,
+   "entrada": {
+    "faltas": 2.927982673625488,
+    "horasEstudoSemana": 21.014322584117192,
+    "reprovacoesAnteriores": 4.279900604565247
+   },
+   "modelo": "A",
+   "probabilidade": 0.9579052428184669,
+   "nivel": "alto"
+  },
+  {
+   "id": 229,
+   "entrada": {
+    "faltas": 60.0,
+    "horasEstudoSemana": -1.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": 5.8
+   },
+   "modelo": "B",
+   "probabilidade": 0.8469727275381769,
+   "nivel": "alto"
+  },
+  {
+   "id": 230,
+   "entrada": {
+    "faltas": 47.0,
+    "horasEstudoSemana": 3.0,
+    "reprovacoesAnteriores": 6.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9920033827025747,
+   "nivel": "alto"
+  },
+  {
+   "id": 231,
+   "entrada": {
+    "faltas": 58.10750735547296,
+    "horasEstudoSemana": 8.279773752862916,
+    "reprovacoesAnteriores": 1.7826751718849505,
+    "notaP1": 2.4951987697659685
+   },
+   "modelo": "B",
+   "probabilidade": 0.9998984121635572,
+   "nivel": "alto"
+  },
+  {
+   "id": 232,
+   "entrada": {
+    "faltas": 7.558540958933484,
+    "horasEstudoSemana": 0.7886539358903395,
+    "reprovacoesAnteriores": 5.06301224431714,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9878900578726832,
+   "nivel": "alto"
+  },
+  {
+   "id": 233,
+   "entrada": {
+    "faltas": 21.563509528836335,
+    "horasEstudoSemana": 9.651013099558575,
+    "reprovacoesAnteriores": 3.4320442750129656,
+    "notaP1": 3.9
+   },
+   "modelo": "B",
+   "probabilidade": 0.998917029355747,
+   "nivel": "alto"
+  },
+  {
+   "id": 234,
+   "entrada": {
+    "faltas": 16.0,
+    "horasEstudoSemana": 10.0,
+    "reprovacoesAnteriores": 3.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9854424838528324,
+   "nivel": "alto"
+  },
+  {
+   "id": 235,
+   "entrada": {
+    "faltas": 31.0,
+    "horasEstudoSemana": 7.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": 0.3248768537956237
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999988155044205,
+   "nivel": "alto"
+  },
+  {
+   "id": 236,
+   "entrada": {
+    "faltas": 42.002397139450096,
+    "horasEstudoSemana": 8.505611211096161,
+    "reprovacoesAnteriores": 0.5017728079210055
+   },
+   "modelo": "A",
+   "probabilidade": 0.6974885708497276,
+   "nivel": "alto"
+  },
+  {
+   "id": 237,
+   "entrada": {
+    "faltas": 11.73245355244914,
+    "horasEstudoSemana": 20.3233268119411,
+    "reprovacoesAnteriores": 5.492534017375347,
+    "notaP1": -1.2639361354772247
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999998250284718,
+   "nivel": "alto"
+  },
+  {
+   "id": 238,
+   "entrada": {
+    "faltas": 56.458792916423924,
+    "horasEstudoSemana": 8.597087825153482,
+    "reprovacoesAnteriores": 5.46730280381801,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.987085172242814,
+   "nivel": "alto"
+  },
+  {
+   "id": 239,
+   "entrada": {
+    "faltas": -2.0,
+    "horasEstudoSemana": 16.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 8.5
+   },
+   "modelo": "B",
+   "probabilidade": 0.007565117772668411,
+   "nivel": "baixo"
+  },
+  {
+   "id": 240,
+   "entrada": {
+    "faltas": 27.267136358555035,
+    "horasEstudoSemana": 10.575450889645884,
+    "reprovacoesAnteriores": -0.9616882381576076,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.4878738110245521,
+   "nivel": "alto"
+  },
+  {
+   "id": 241,
+   "entrada": {
+    "faltas": 52.0,
+    "horasEstudoSemana": 8.0,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 8.848710647338592
+   },
+   "modelo": "B",
+   "probabilidade": 0.009811902824864178,
+   "nivel": "baixo"
+  },
+  {
+   "id": 242,
+   "entrada": {
+    "faltas": 27.278381125008302,
+    "horasEstudoSemana": 12.48517394131077,
+    "reprovacoesAnteriores": 5.757911674372148
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 243,
+   "entrada": {
+    "faltas": 7.0,
+    "horasEstudoSemana": 14.0,
+    "reprovacoesAnteriores": 5.0,
+    "notaP1": 9.353480631358906
+   },
+   "modelo": "B",
+   "probabilidade": 0.0016882805168451894,
+   "nivel": "baixo"
+  },
+  {
+   "id": 244,
+   "entrada": {
+    "faltas": 26.314630838541156,
+    "horasEstudoSemana": 13.238602369697821,
+    "reprovacoesAnteriores": 5.87501007422491,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 245,
+   "entrada": {
+    "faltas": 19.048983910067857,
+    "horasEstudoSemana": 9.275720901659232,
+    "reprovacoesAnteriores": -0.17120641774931866,
+    "notaP1": 2.8
+   },
+   "modelo": "B",
+   "probabilidade": 0.9992544289755152,
+   "nivel": "alto"
+  },
+  {
+   "id": 246,
+   "entrada": {
+    "faltas": 14.746780196646366,
+    "horasEstudoSemana": 21.607024921039958,
+    "reprovacoesAnteriores": -0.8322075113043118,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.4354360772213484,
+   "nivel": "medio"
+  },
+  {
+   "id": 247,
+   "entrada": {
+    "faltas": 40.0,
+    "horasEstudoSemana": 2.0,
+    "reprovacoesAnteriores": 4.0,
+    "notaP1": -1.438669861781137
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999998684186691,
+   "nivel": "alto"
+  },
+  {
+   "id": 248,
+   "entrada": {
+    "faltas": 25.0,
+    "horasEstudoSemana": 12.0,
+    "reprovacoesAnteriores": 1.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.7743054810329362,
+   "nivel": "alto"
+  },
+  {
+   "id": 249,
+   "entrada": {
+    "faltas": 17.0,
+    "horasEstudoSemana": 1.0,
+    "reprovacoesAnteriores": 6.0,
+    "notaP1": 9.7
+   },
+   "modelo": "B",
+   "probabilidade": 0.0021935040188414117,
+   "nivel": "baixo"
+  },
+  {
+   "id": 250,
+   "entrada": {
+    "faltas": 0.24779320017804185,
+    "horasEstudoSemana": 15.59507563424484,
+    "reprovacoesAnteriores": 5.099863607188498,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9496354974504133,
+   "nivel": "alto"
+  },
+  {
+   "id": 251,
+   "entrada": {
+    "faltas": 23.019963246465988,
+    "horasEstudoSemana": -1.0307300778013095,
+    "reprovacoesAnteriores": 2.742205259024927,
+    "notaP1": 0.4
+   },
+   "modelo": "B",
+   "probabilidade": 0.999999600248915,
+   "nivel": "alto"
+  },
+  {
+   "id": 252,
+   "entrada": {
+    "faltas": 41.0,
+    "horasEstudoSemana": 6.0,
+    "reprovacoesAnteriores": 5.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.989657646903322,
+   "nivel": "alto"
+  },
+  {
+   "id": 253,
+   "entrada": {
+    "faltas": 49.4359233462055,
+    "horasEstudoSemana": 1.172618320820241,
+    "reprovacoesAnteriores": -0.5812296387789057,
+    "notaP1": 5.488574141662188
+   },
+   "modelo": "B",
+   "probabilidade": 0.7280429499530956,
+   "nivel": "medio"
+  },
+  {
+   "id": 254,
+   "entrada": {
+    "faltas": 55.0,
+    "horasEstudoSemana": 13.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9332271217989886,
+   "nivel": "alto"
+  },
+  {
+   "id": 255,
+   "entrada": {
+    "faltas": 58.0,
+    "horasEstudoSemana": 6.0,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": 0.9
+   },
+   "modelo": "B",
+   "probabilidade": 0.999990772878905,
+   "nivel": "alto"
+  },
+  {
+   "id": 256,
+   "entrada": {
+    "faltas": 51.37469763257679,
+    "horasEstudoSemana": 17.11178514883909,
+    "reprovacoesAnteriores": 4.810134254113197
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 257,
+   "entrada": {
+    "faltas": 56.31985283306044,
+    "horasEstudoSemana": 1.427251933354834,
+    "reprovacoesAnteriores": 4.57051995616879,
+    "notaP1": 10.58490206848719
+   },
+   "modelo": "B",
+   "probabilidade": 0.0021935040188414117,
+   "nivel": "baixo"
+  },
+  {
+   "id": 258,
+   "entrada": {
+    "faltas": 58.0,
+    "horasEstudoSemana": 17.0,
+    "reprovacoesAnteriores": 2.0,
+    "notaP1": null
+   },
+   "modelo": "A",
+   "probabilidade": 0.9332271217989886,
+   "nivel": "alto"
+  },
+  {
+   "id": 259,
+   "entrada": {
+    "faltas": 19.0,
+    "horasEstudoSemana": 9.0,
+    "reprovacoesAnteriores": -0.0,
+    "notaP1": 4.5
+   },
+   "modelo": "B",
+   "probabilidade": 0.9633946259740462,
+   "nivel": "alto"
+  },
+  {
+   "id": 260,
+   "entrada": {
+    "faltas": 0.0,
+    "horasEstudoSemana": 1.0,
+    "reprovacoesAnteriores": 0.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4152162754224263,
+   "nivel": "medio"
+  },
+  {
+   "id": 261,
+   "entrada": {
+    "faltas": 16.0,
+    "horasEstudoSemana": 12.0,
+    "reprovacoesAnteriores": 3.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 262,
+   "entrada": {
+    "faltas": 4.296670030272452,
+    "horasEstudoSemana": 3.8890010090817357,
+    "reprovacoesAnteriores": 0.23107971745711403
+   },
+   "modelo": "A",
+   "probabilidade": 0.5083928930473116,
+   "nivel": "alto"
+  },
+  {
+   "id": 263,
+   "entrada": {
+    "faltas": 0.0,
+    "horasEstudoSemana": 0.0,
+    "reprovacoesAnteriores": 0.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4152162754224263,
+   "nivel": "medio"
+  },
+  {
+   "id": 264,
+   "entrada": {
+    "faltas": -100.0,
+    "horasEstudoSemana": -100.0,
+    "reprovacoesAnteriores": -100.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4152162754224263,
+   "nivel": "medio"
+  },
+  {
+   "id": 265,
+   "entrada": {
+    "faltas": 1000000.0,
+    "horasEstudoSemana": 1000000.0,
+    "reprovacoesAnteriores": 1000000.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 266,
+   "entrada": {
+    "faltas": 0.0,
+    "horasEstudoSemana": 1.0,
+    "reprovacoesAnteriores": 0.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4152162754224263,
+   "nivel": "medio"
+  },
+  {
+   "id": 267,
+   "entrada": {
+    "faltas": 16.0,
+    "horasEstudoSemana": 1.0,
+    "reprovacoesAnteriores": 0.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.6856950781174663,
+   "nivel": "alto"
+  },
+  {
+   "id": 268,
+   "entrada": {
+    "faltas": 0.0,
+    "horasEstudoSemana": 12.0,
+    "reprovacoesAnteriores": 0.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.21512664883292157,
+   "nivel": "baixo"
+  },
+  {
+   "id": 269,
+   "entrada": {
+    "faltas": 16.0,
+    "horasEstudoSemana": 12.0,
+    "reprovacoesAnteriores": 0.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4571594313635655,
+   "nivel": "medio"
+  },
+  {
+   "id": 270,
+   "entrada": {
+    "faltas": 0.0,
+    "horasEstudoSemana": 1.0,
+    "reprovacoesAnteriores": 3.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9795930177272645,
+   "nivel": "alto"
+  },
+  {
+   "id": 271,
+   "entrada": {
+    "faltas": 16.0,
+    "horasEstudoSemana": 1.0,
+    "reprovacoesAnteriores": 3.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9932656179623938,
+   "nivel": "alto"
+  },
+  {
+   "id": 272,
+   "entrada": {
+    "faltas": 0.0,
+    "horasEstudoSemana": 12.0,
+    "reprovacoesAnteriores": 3.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9487975072892479,
+   "nivel": "alto"
+  },
+  {
+   "id": 273,
+   "entrada": {
+    "faltas": 16.0,
+    "horasEstudoSemana": 12.0,
+    "reprovacoesAnteriores": 3.0
+   },
+   "modelo": "A",
+   "probabilidade": 0.9827394277137198,
+   "nivel": "alto"
+  },
+  {
+   "id": 274,
+   "entrada": {
+    "faltas": 0.0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": 0.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999966468366016,
+   "nivel": "alto"
+  },
+  {
+   "id": 275,
+   "entrada": {
+    "faltas": 16.0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 9.5
+   },
+   "modelo": "B",
+   "probabilidade": 0.0021935040188414117,
+   "nivel": "baixo"
+  },
+  {
+   "id": 276,
+   "entrada": {
+    "faltas": 4.296670030272452,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0.23107971745711403,
+    "notaP1": 5.708879919273461
+   },
+   "modelo": "B",
+   "probabilidade": 0.4652825858291844,
+   "nivel": "medio"
+  },
+  {
+   "id": 277,
+   "entrada": {
+    "faltas": 0.0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": 0.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999966468366016,
+   "nivel": "alto"
+  },
+  {
+   "id": 278,
+   "entrada": {
+    "faltas": -100.0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": -100.0,
+    "notaP1": -100.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999966468366016,
+   "nivel": "alto"
+  },
+  {
+   "id": 279,
+   "entrada": {
+    "faltas": 1000000.0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 1000000.0,
+    "notaP1": 1000000.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.0021935040188414117,
+   "nivel": "baixo"
+  },
+  {
+   "id": 280,
+   "entrada": {
+    "faltas": 0.0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": 0.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999966468366016,
+   "nivel": "alto"
+  },
+  {
+   "id": 281,
+   "entrada": {
+    "faltas": 16.0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": 0.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999988481335554,
+   "nivel": "alto"
+  },
+  {
+   "id": 282,
+   "entrada": {
+    "faltas": 0.0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 0.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999996169568397,
+   "nivel": "alto"
+  },
+  {
+   "id": 283,
+   "entrada": {
+    "faltas": 16.0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 0.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999998684186691,
+   "nivel": "alto"
+  },
+  {
+   "id": 284,
+   "entrada": {
+    "faltas": 0.0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": 9.5
+   },
+   "modelo": "B",
+   "probabilidade": 8.625669307435132e-05,
+   "nivel": "baixo"
+  },
+  {
+   "id": 285,
+   "entrada": {
+    "faltas": 16.0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0.0,
+    "notaP1": 9.5
+   },
+   "modelo": "B",
+   "probabilidade": 0.00025105840515008174,
+   "nivel": "baixo"
+  },
+  {
+   "id": 286,
+   "entrada": {
+    "faltas": 0.0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 9.5
+   },
+   "modelo": "B",
+   "probabilidade": 0.0007545894406282548,
+   "nivel": "baixo"
+  },
+  {
+   "id": 287,
+   "entrada": {
+    "faltas": 16.0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 3.0,
+    "notaP1": 9.5
+   },
+   "modelo": "B",
+   "probabilidade": 0.0021935040188414117,
+   "nivel": "baixo"
+  },
+  {
+   "id": 288,
+   "entrada": {
+    "faltas": 0,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4152162754224263,
+   "nivel": "medio"
+  },
+  {
+   "id": 289,
+   "entrada": {
+    "faltas": 0,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 0.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999966468366016,
+   "nivel": "alto"
+  },
+  {
+   "id": 290,
+   "entrada": {
+    "faltas": 0,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4152162754224263,
+   "nivel": "medio"
+  },
+  {
+   "id": 291,
+   "entrada": {
+    "faltas": 0,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 0.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999966468366016,
+   "nivel": "alto"
+  },
+  {
+   "id": 292,
+   "entrada": {
+    "faltas": 0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.36383146867677474,
+   "nivel": "medio"
+  },
+  {
+   "id": 293,
+   "entrada": {
+    "faltas": 0,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 0.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999966468366016,
+   "nivel": "alto"
+  },
+  {
+   "id": 294,
+   "entrada": {
+    "faltas": 0,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.2880443660662922,
+   "nivel": "baixo"
+  },
+  {
+   "id": 295,
+   "entrada": {
+    "faltas": 0,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 0.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999966468366016,
+   "nivel": "alto"
+  },
+  {
+   "id": 296,
+   "entrada": {
+    "faltas": 0,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.21512664883292157,
+   "nivel": "baixo"
+  },
+  {
+   "id": 297,
+   "entrada": {
+    "faltas": 0,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 0.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.9999966468366016,
+   "nivel": "alto"
+  },
+  {
+   "id": 298,
+   "entrada": {
+    "faltas": 2,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.9313111496085573,
+   "nivel": "alto"
+  },
+  {
+   "id": 299,
+   "entrada": {
+    "faltas": 2,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 1.6
+   },
+   "modelo": "B",
+   "probabilidade": 0.9998814454659691,
+   "nivel": "alto"
+  },
+  {
+   "id": 300,
+   "entrada": {
+    "faltas": 2,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.9313111496085573,
+   "nivel": "alto"
+  },
+  {
+   "id": 301,
+   "entrada": {
+    "faltas": 2,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 1.6
+   },
+   "modelo": "B",
+   "probabilidade": 0.9998814454659691,
+   "nivel": "alto"
+  },
+  {
+   "id": 302,
+   "entrada": {
+    "faltas": 2,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.9161135587086678,
+   "nivel": "alto"
+  },
+  {
+   "id": 303,
+   "entrada": {
+    "faltas": 2,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 1.6
+   },
+   "modelo": "B",
+   "probabilidade": 0.9998814454659691,
+   "nivel": "alto"
+  },
+  {
+   "id": 304,
+   "entrada": {
+    "faltas": 2,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.8853955648486072,
+   "nivel": "alto"
+  },
+  {
+   "id": 305,
+   "entrada": {
+    "faltas": 2,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 1.6
+   },
+   "modelo": "B",
+   "probabilidade": 0.9998814454659691,
+   "nivel": "alto"
+  },
+  {
+   "id": 306,
+   "entrada": {
+    "faltas": 2,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.8395863632957549,
+   "nivel": "alto"
+  },
+  {
+   "id": 307,
+   "entrada": {
+    "faltas": 2,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 1.6
+   },
+   "modelo": "B",
+   "probabilidade": 0.9998814454659691,
+   "nivel": "alto"
+  },
+  {
+   "id": 308,
+   "entrada": {
+    "faltas": 4,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4845512808166161,
+   "nivel": "medio"
+  },
+  {
+   "id": 309,
+   "entrada": {
+    "faltas": 4,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 3.2
+   },
+   "modelo": "B",
+   "probabilidade": 0.9958249072448043,
+   "nivel": "alto"
+  },
+  {
+   "id": 310,
+   "entrada": {
+    "faltas": 4,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4845512808166161,
+   "nivel": "medio"
+  },
+  {
+   "id": 311,
+   "entrada": {
+    "faltas": 4,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 3.2
+   },
+   "modelo": "B",
+   "probabilidade": 0.9958249072448043,
+   "nivel": "alto"
+  },
+  {
+   "id": 312,
+   "entrada": {
+    "faltas": 4,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4309086720896184,
+   "nivel": "medio"
+  },
+  {
+   "id": 313,
+   "entrada": {
+    "faltas": 4,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 3.2
+   },
+   "modelo": "B",
+   "probabilidade": 0.9958249072448043,
+   "nivel": "alto"
+  },
+  {
+   "id": 314,
+   "entrada": {
+    "faltas": 4,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.34881022975630266,
+   "nivel": "baixo"
+  },
+  {
+   "id": 315,
+   "entrada": {
+    "faltas": 4,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 3.2
+   },
+   "modelo": "B",
+   "probabilidade": 0.9958249072448043,
+   "nivel": "alto"
+  },
+  {
+   "id": 316,
+   "entrada": {
+    "faltas": 4,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.2662627376302091,
+   "nivel": "baixo"
+  },
+  {
+   "id": 317,
+   "entrada": {
+    "faltas": 4,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 3.2
+   },
+   "modelo": "B",
+   "probabilidade": 0.9958249072448043,
+   "nivel": "alto"
+  },
+  {
+   "id": 318,
+   "entrada": {
+    "faltas": 6,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.9472317717598245,
+   "nivel": "alto"
+  },
+  {
+   "id": 319,
+   "entrada": {
+    "faltas": 6,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 4.800000000000001
+   },
+   "modelo": "B",
+   "probabilidade": 0.8708899865832892,
+   "nivel": "alto"
+  },
+  {
+   "id": 320,
+   "entrada": {
+    "faltas": 6,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.9472317717598245,
+   "nivel": "alto"
+  },
+  {
+   "id": 321,
+   "entrada": {
+    "faltas": 6,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 4.800000000000001
+   },
+   "modelo": "B",
+   "probabilidade": 0.8708899865832892,
+   "nivel": "alto"
+  },
+  {
+   "id": 322,
+   "entrada": {
+    "faltas": 6,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.9353119926794301,
+   "nivel": "alto"
+  },
+  {
+   "id": 323,
+   "entrada": {
+    "faltas": 6,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 4.800000000000001
+   },
+   "modelo": "B",
+   "probabilidade": 0.8708899865832892,
+   "nivel": "alto"
+  },
+  {
+   "id": 324,
+   "entrada": {
+    "faltas": 6,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.9109407518875003,
+   "nivel": "alto"
+  },
+  {
+   "id": 325,
+   "entrada": {
+    "faltas": 6,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 4.800000000000001
+   },
+   "modelo": "B",
+   "probabilidade": 0.8708899865832892,
+   "nivel": "alto"
+  },
+  {
+   "id": 326,
+   "entrada": {
+    "faltas": 6,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.8738879793111005,
+   "nivel": "alto"
+  },
+  {
+   "id": 327,
+   "entrada": {
+    "faltas": 6,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 4.800000000000001
+   },
+   "modelo": "B",
+   "probabilidade": 0.8708899865832892,
+   "nivel": "alto"
+  },
+  {
+   "id": 328,
+   "entrada": {
+    "faltas": 8,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.5544861373749495,
+   "nivel": "alto"
+  },
+  {
+   "id": 329,
+   "entrada": {
+    "faltas": 8,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 6.4
+   },
+   "modelo": "B",
+   "probabilidade": 0.1602010049581025,
+   "nivel": "baixo"
+  },
+  {
+   "id": 330,
+   "entrada": {
+    "faltas": 8,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.5544861373749495,
+   "nivel": "alto"
+  },
+  {
+   "id": 331,
+   "entrada": {
+    "faltas": 8,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 6.4
+   },
+   "modelo": "B",
+   "probabilidade": 0.1602010049581025,
+   "nivel": "baixo"
+  },
+  {
+   "id": 332,
+   "entrada": {
+    "faltas": 8,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.5006208091128882,
+   "nivel": "alto"
+  },
+  {
+   "id": 333,
+   "entrada": {
+    "faltas": 8,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 6.4
+   },
+   "modelo": "B",
+   "probabilidade": 0.1602010049581025,
+   "nivel": "baixo"
+  },
+  {
+   "id": 334,
+   "entrada": {
+    "faltas": 8,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4149243136413948,
+   "nivel": "medio"
+  },
+  {
+   "id": 335,
+   "entrada": {
+    "faltas": 8,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 6.4
+   },
+   "modelo": "B",
+   "probabilidade": 0.1602010049581025,
+   "nivel": "baixo"
+  },
+  {
+   "id": 336,
+   "entrada": {
+    "faltas": 8,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.3245280936361796,
+   "nivel": "baixo"
+  },
+  {
+   "id": 337,
+   "entrada": {
+    "faltas": 8,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 6.4
+   },
+   "modelo": "B",
+   "probabilidade": 0.1602010049581025,
+   "nivel": "baixo"
+  },
+  {
+   "id": 338,
+   "entrada": {
+    "faltas": 10,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.9596223159839152,
+   "nivel": "alto"
+  },
+  {
+   "id": 339,
+   "entrada": {
+    "faltas": 10,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 8.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.005365865220642108,
+   "nivel": "baixo"
+  },
+  {
+   "id": 340,
+   "entrada": {
+    "faltas": 10,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.9596223159839152,
+   "nivel": "alto"
+  },
+  {
+   "id": 341,
+   "entrada": {
+    "faltas": 10,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 8.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.005365865220642108,
+   "nivel": "baixo"
+  },
+  {
+   "id": 342,
+   "entrada": {
+    "faltas": 10,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.9503547360760066,
+   "nivel": "alto"
+  },
+  {
+   "id": 343,
+   "entrada": {
+    "faltas": 10,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 8.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.005365865220642108,
+   "nivel": "baixo"
+  },
+  {
+   "id": 344,
+   "entrada": {
+    "faltas": 10,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.9312341821760015,
+   "nivel": "alto"
+  },
+  {
+   "id": 345,
+   "entrada": {
+    "faltas": 10,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 8.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.005365865220642108,
+   "nivel": "baixo"
+  },
+  {
+   "id": 346,
+   "entrada": {
+    "faltas": 10,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 2
+   },
+   "modelo": "A",
+   "probabilidade": 0.9017134528678208,
+   "nivel": "alto"
+  },
+  {
+   "id": 347,
+   "entrada": {
+    "faltas": 10,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 8.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.005365865220642108,
+   "nivel": "baixo"
+  },
+  {
+   "id": 348,
+   "entrada": {
+    "faltas": 12,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.6223280580458065,
+   "nivel": "alto"
+  },
+  {
+   "id": 349,
+   "entrada": {
+    "faltas": 12,
+    "horasEstudoSemana": 0,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 9.600000000000001
+   },
+   "modelo": "B",
+   "probabilidade": 0.00019221485139753848,
+   "nivel": "baixo"
+  },
+  {
+   "id": 350,
+   "entrada": {
+    "faltas": 12,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.6223280580458065,
+   "nivel": "alto"
+  },
+  {
+   "id": 351,
+   "entrada": {
+    "faltas": 12,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 9.600000000000001
+   },
+   "modelo": "B",
+   "probabilidade": 0.00019221485139753848,
+   "nivel": "baixo"
+  },
+  {
+   "id": 352,
+   "entrada": {
+    "faltas": 12,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.5703088184766655,
+   "nivel": "alto"
+  },
+  {
+   "id": 353,
+   "entrada": {
+    "faltas": 12,
+    "horasEstudoSemana": 3.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 9.600000000000001
+   },
+   "modelo": "B",
+   "probabilidade": 0.00019221485139753848,
+   "nivel": "baixo"
+  },
+  {
+   "id": 354,
+   "entrada": {
+    "faltas": 12,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4842509376342938,
+   "nivel": "medio"
+  },
+  {
+   "id": 355,
+   "entrada": {
+    "faltas": 12,
+    "horasEstudoSemana": 7.5,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 9.600000000000001
+   },
+   "modelo": "B",
+   "probabilidade": 0.00019221485139753848,
+   "nivel": "baixo"
+  },
+  {
+   "id": 356,
+   "entrada": {
+    "faltas": 12,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.3887875719496391,
+   "nivel": "medio"
+  },
+  {
+   "id": 357,
+   "entrada": {
+    "faltas": 12,
+    "horasEstudoSemana": 12,
+    "reprovacoesAnteriores": 0,
+    "notaP1": 9.600000000000001
+   },
+   "modelo": "B",
+   "probabilidade": 0.00019221485139753848,
+   "nivel": "baixo"
+  },
+  {
+   "id": 358,
+   "entrada": {
+    "faltas": 6,
+    "horasEstudoSemana": 3.2,
+    "reprovacoesAnteriores": 1,
+    "notaP1": 5.2
+   },
+   "modelo": "B",
+   "probabilidade": 0.8464773123942605,
+   "nivel": "alto"
+  },
+  {
+   "id": 359,
+   "entrada": {
+    "faltas": 4,
+    "horasEstudoSemana": 1.8,
+    "reprovacoesAnteriores": 1,
+    "notaP1": 7.6
+   },
+   "modelo": "B",
+   "probabilidade": 0.01843215524298641,
+   "nivel": "baixo"
+  },
+  {
+   "id": 360,
+   "entrada": {
+    "faltas": 2,
+    "horasEstudoSemana": 2.5,
+    "reprovacoesAnteriores": 1,
+    "notaP1": 8.0
+   },
+   "modelo": "B",
+   "probabilidade": 0.006474379166036181,
+   "nivel": "baixo"
+  },
+  {
+   "id": 361,
+   "entrada": {
+    "faltas": 3,
+    "horasEstudoSemana": 1.4,
+    "reprovacoesAnteriores": 1,
+    "notaP1": 7.1
+   },
+   "modelo": "B",
+   "probabilidade": 0.05285735152802929,
+   "nivel": "baixo"
+  },
+  {
+   "id": 362,
+   "entrada": {
+    "faltas": 4,
+    "horasEstudoSemana": 2,
+    "reprovacoesAnteriores": 0
+   },
+   "modelo": "A",
+   "probabilidade": 0.4629812050868735,
+   "nivel": "medio"
+  },
+  {
+   "id": 363,
+   "entrada": {
+    "faltas": 10,
+    "horasEstudoSemana": 1,
+    "reprovacoesAnteriores": 2,
+    "notaP1": 3
+   },
+   "modelo": "B",
+   "probabilidade": 0.9995837747943483,
+   "nivel": "alto"
+  }
+ ]
+}

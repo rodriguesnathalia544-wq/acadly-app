@@ -1,0 +1,82 @@
+@startuml
+' Casos de uso (parte 1): acesso, organização acadêmica, comunicação e desempenho.
+' Atores: Estudante e Representante de turma (um Estudante com matricula.representante = true).
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+left to right direction
+title Casos de uso (parte 1) – Estudante: acesso, organização e desempenho
+
+actor "Estudante" as EST
+actor "Representante\nde turma" as REP
+REP -|> EST
+
+rectangle "Acadly" {
+  usecase "Cadastrar-se" as UC_CAD
+  usecase "Entrar (login)" as UC_LOGIN
+  usecase "Manter meu perfil" as UC_PERFIL
+  usecase "Entrar na turma\npor código de convite" as UC_TURMA
+usecase "Sair da turma" as UC_SAIR
+  usecase "Consultar painel inicial" as UC_INICIO
+  usecase "Gerenciar tarefas" as UC_TAREFAS
+  usecase "Consultar agenda" as UC_AGENDA
+  usecase "Registrar compromisso\npessoal" as UC_COMPROMISSO
+  usecase "Receber avisos\ne notificações" as UC_ALERTAS
+  usecase "Marcar aviso\ncomo lido" as UC_LIDO
+  usecase "Registrar falta" as UC_FALTA
+  usecase "Registrar nota" as UC_NOTA
+  usecase "Consultar dashboard" as UC_DASH
+  usecase "Ver risco de reprovação" as UC_RISCO
+  usecase "Calcular risco\n(modelo preditivo)" as UC_CALC
+  usecase "Simular risco\n(“e se eu...”)" as UC_SIMULAR
+  usecase "Publicar aviso\nda turma" as UC_AVISO
+  usecase "Publicar evento\nda turma" as UC_EVENTO
+  usecase "Publicar avaliação\nda turma" as UC_AVAL
+  usecase "Acompanhar leituras\ndo aviso" as UC_LEITURAS
+}
+
+EST --> UC_CAD
+EST --> UC_LOGIN
+EST --> UC_PERFIL
+EST --> UC_TURMA
+EST --> UC_SAIR
+EST --> UC_INICIO
+EST --> UC_TAREFAS
+EST --> UC_AGENDA
+EST --> UC_ALERTAS
+EST --> UC_FALTA
+EST --> UC_NOTA
+EST --> UC_DASH
+EST --> UC_RISCO
+EST --> UC_SIMULAR
+
+REP --> UC_AVISO
+REP --> UC_EVENTO
+REP --> UC_AVAL
+REP --> UC_LEITURAS
+
+UC_COMPROMISSO .> UC_AGENDA : <<extend>>
+UC_LIDO .> UC_ALERTAS : <<extend>>
+UC_RISCO .> UC_CALC : <<include>>
+UC_DASH .> UC_RISCO : <<include>>
+UC_LEITURAS .> UC_AVISO : <<extend>>
+
+note right of UC_CALC
+  Regressão logística (variante A sem nota;
+  variante B com a nota da P1). A predição
+  só é gravada quando as entradas mudam e
+  o nível "alto" gera uma notificação.
+end note
+note right of UC_TURMA
+  Todo cadastro novo é Estudante.
+  Representante é marcado pelo
+  administrador na matrícula.
+end note
+@enduml

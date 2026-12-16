@@ -1,0 +1,12 @@
+{
+  "title": "Acadly",
+  "language": "pt-BR",
+  "description": "Acadly: organização acadêmica para estudantes, com dashboard, avisos da turma, reservas e risco de reprovação.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

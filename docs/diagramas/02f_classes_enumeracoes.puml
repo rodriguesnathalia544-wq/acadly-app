@@ -1,0 +1,126 @@
+@startuml
+' Enumerações: valores aceitos pelas restrições CHECK do banco (db/001_esquema.sql).
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+hide empty members
+title Diagrama de classes (parte 6) – Enumerações (domínios dos atributos)
+
+enum Papel {
+  estudante
+  professor
+  administrador
+}
+enum Turno {
+  matutino
+  vespertino
+  noturno
+}
+enum SituacaoMatricula {
+  cursando
+  aprovado
+  reprovado
+  trancado
+}
+enum TipoAvaliacao {
+  prova
+  trabalho
+  atividade
+}
+enum Prioridade {
+  alta
+  media
+  baixa
+}
+enum TipoEvento {
+  prova
+  entrega
+  financeiro
+  evento
+  pessoal
+}
+enum TipoAlerta {
+  urgente
+  aviso
+  info
+}
+enum OrigemNotificacao {
+  prazo
+  risco
+  sistema
+}
+enum OrigemSessao {
+  pomodoro
+  manual
+}
+enum StatusMaterial {
+  processando
+  pronto
+}
+enum CanalInteracao {
+  chatbot
+  dashboard
+}
+enum TipoEspaco {
+  laboratorio
+  sala_estudo
+  sala_reuniao
+}
+enum StatusReserva {
+  confirmada
+  cancelada
+}
+enum VarianteModelo {
+  A : faltas, horas de estudo, reprovações
+  B : variáveis de A + nota da P1
+}
+enum NivelRisco {
+  baixo
+  medio
+  alto
+}
+enum TipoSolicitacao {
+  acesso
+  correcao
+  exclusao
+  portabilidade
+}
+enum StatusSolicitacao {
+  aberta
+  atendida
+  recusada
+}
+Papel -[hidden]right- Turno
+Papel -[hidden]down- Prioridade
+Turno -[hidden]right- SituacaoMatricula
+Turno -[hidden]down- TipoEvento
+SituacaoMatricula -[hidden]right- TipoAvaliacao
+SituacaoMatricula -[hidden]down- TipoAlerta
+TipoAvaliacao -[hidden]down- OrigemNotificacao
+Prioridade -[hidden]right- TipoEvento
+Prioridade -[hidden]down- OrigemSessao
+TipoEvento -[hidden]right- TipoAlerta
+TipoEvento -[hidden]down- StatusMaterial
+TipoAlerta -[hidden]right- OrigemNotificacao
+TipoAlerta -[hidden]down- CanalInteracao
+OrigemNotificacao -[hidden]down- TipoEspaco
+OrigemSessao -[hidden]right- StatusMaterial
+OrigemSessao -[hidden]down- StatusReserva
+StatusMaterial -[hidden]right- CanalInteracao
+StatusMaterial -[hidden]down- VarianteModelo
+CanalInteracao -[hidden]right- TipoEspaco
+CanalInteracao -[hidden]down- NivelRisco
+TipoEspaco -[hidden]down- TipoSolicitacao
+StatusReserva -[hidden]right- VarianteModelo
+StatusReserva -[hidden]down- StatusSolicitacao
+VarianteModelo -[hidden]right- NivelRisco
+NivelRisco -[hidden]right- TipoSolicitacao
+@enduml

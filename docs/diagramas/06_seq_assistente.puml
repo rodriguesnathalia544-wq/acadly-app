@@ -1,0 +1,67 @@
+@startuml
+' Sequência: pergunta ao assistente acadêmico (sem IA generativa).
+' Fonte: server/rotas/estudos.ts (POST /api/assistente) e server/assistente.ts (responder()).
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+autonumber
+title Diagrama de sequência – Assistente acadêmico
+
+actor "Estudante" as U
+participant "Front-end\n(Pergunte / Chatbot)" as FE
+participant "API Express\n(rotas/estudos.ts)" as API
+participant "assistente.ts\nresponder()" as AS
+database "PostgreSQL\n(RLS, papel acadly_app)" as DB
+
+U -> FE : digita a pergunta
+FE -> API : POST /api/assistente {pergunta, canal}
+API -> API : exigirPapel("estudante");\nlimite de 20 perguntas/min
+API -> DB : BEGIN; set_config('app.usuario_id');\nSET LOCAL ROLE acadly_app
+API -> AS : responder(q, pergunta)
+AS -> AS : normaliza o texto (minúsculas, sem acento)
+AS -> DB : turmas visíveis do período (disciplina citada?)
+
+group 1) Intenções sobre os próprios dados
+  AS -> AS : identifica a intenção por palavras\n(aula/sala, prova, falta, nota, horas\ncomplementares, risco, tarefa)
+  opt intenção reconhecida
+    AS -> DB : consulta horario_aula, avaliacao, vw_variaveis_modelo,\nnota, atividade_complementar, predicao_risco ou tarefa
+    DB --> AS : só linhas do próprio estudante (RLS)
+    AS --> API : resposta + fonte {tipo: "dados"}
+  end
+end
+group 2) Avisos da turma (últimos 30 dias)
+  AS -> DB : similarity() / word_similarity() (pg_trgm)\nsobre título e mensagem do aviso
+  opt pontuação >= 0,45
+    AS --> API : resposta + fonte {tipo: "aviso"}
+  end
+end
+group 3) Base de conhecimento (mantida pelo administrador)
+  AS -> DB : base_conhecimento ativa: conta palavras_chave\npresentes na pergunta
+  opt ao menos uma palavra-chave
+    AS --> API : resposta + fonte {tipo: "base", categoria}
+  end
+end
+group 4) Trechos dos materiais dos professores
+  AS -> DB : pontua trecho_material pelos termos\n(título vale o dobro), período vigente
+  opt algum trecho com pontuação > 0
+    AS --> API : até 2 trechos + fontes {tipo: "material", slide}
+  end
+end
+opt nada encontrado
+  AS --> API : "Não encontrei isso..." + sugestões (sem fontes)
+end
+
+API -> DB : insert interacao_ia (usuario_id, canal, pergunta,\nresposta, fontes jsonb, turma_id)
+API -> DB : COMMIT
+API --> FE : 200 {resposta, fontes, turma_id}
+FE --> U : resposta com as fontes citadas
+note over AS, DB
+  As etapas são tentadas em ordem; a primeira que encontra
+  uma resposta encerra a busca. As perguntas registradas
+  alimentam as "dúvidas frequentes" dos agregados do professor
+  (termos citados por 3 ou mais estudantes diferentes).
+end note
+@enduml

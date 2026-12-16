@@ -1,0 +1,63 @@
+@startuml
+' Atividade: registro de falta pelo estudante e alerta de risco.
+' Fonte: server/rotas/desempenho.ts (POST /api/faltas, GET /api/risco), server/risco.ts.
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+title Diagrama de atividades – Registro de falta e alerta de risco
+
+|Estudante|
+start
+:Abrir Meu Dashboard → Frequência;
+:Informar turma, data, quantidade de aulas (1 a 4)\ne se a falta é justificada;
+|API|
+:POST /api/faltas;
+if (Data no futuro?) then (sim)
+  :Responder 400\n"A data da falta não pode estar no futuro";
+  |Estudante|
+  stop
+else (não)
+endif
+|Banco de dados|
+:Buscar a matrícula do estudante na turma\nno período vigente (RLS);
+if (Matrícula encontrada?) then (não)
+  |API|
+  :Responder 404\n"Você não está matriculado nessa turma";
+  |Estudante|
+  stop
+else (sim)
+endif
+|API|
+if (Data anterior ao início do período?) then (sim)
+  :Responder 400;
+  |Estudante|
+  stop
+else (não)
+endif
+|Banco de dados|
+:insert falta ... on conflict (matricula_id, data)\ndo update (um registro por dia);
+:Gatilho auditoria grava log_auditoria;
+|Estudante|
+:Ver faltas atualizadas e o limite da disciplina\n(limite_faltas = 25% de total_aulas);
+|API|
+:GET /api/risco (ao voltar ao dashboard);
+|Banco de dados|
+:vw_variaveis_modelo recalcula faltas,\nhoras de estudo, reprovações e nota da P1;
+|API|
+:preverRisco() → probabilidade e nível;
+if (Entradas ou modelo mudaram\ndesde a última predição?) then (sim)
+  |Banco de dados|
+  :insert predicao_risco;
+  if (Nível = alto e o anterior não era alto?) then (sim)
+    :insert notificacao\n(tipo urgente, origem risco);
+    |Estudante|
+    :Receber alerta "Risco alto em <disciplina>"\nna Central de Alertas;
+  else (não)
+  endif
+else (não)
+endif
+|Estudante|
+:Consultar o risco por disciplina\ne os fatores que mais pesam;
+stop
+@enduml

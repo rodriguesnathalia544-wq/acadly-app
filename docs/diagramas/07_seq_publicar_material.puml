@@ -1,0 +1,60 @@
+@startuml
+' Sequência: professor publica material com trechos; estudantes buscam e geram resumo.
+' Fonte: server/rotas/professor.ts, server/rotas/estudos.ts, db/003_seguranca.sql (políticas de material).
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+autonumber
+title Diagrama de sequência – Publicação de material e uso pelos estudantes
+
+actor "Professor" as P
+actor "Estudante" as E
+participant "Front-end" as FE
+participant "API Express\n(rotas/professor.ts\ne rotas/estudos.ts)" as API
+database "PostgreSQL\n(RLS, papel acadly_app)" as DB
+
+== Publicação pelo professor ==
+P -> FE : preenche turma, título e trechos\n(slide, título, texto, ponto de prova,\npergunta/resposta do flashcard)
+FE -> API : POST /api/professor/materiais
+API -> API : exigirPapel("professor", "administrador");\nvalida de 1 a 60 trechos, números sem repetição,\npergunta e resposta juntas
+API -> DB : BEGIN; set_config('app.usuario_id');\nSET LOCAL ROLE acadly_app
+API -> DB : insert material (turma_id, autor_id, titulo, arquivo_nome)
+DB -> DB : política "insercao": autor_id = usuário atual\ne app.pode_ensinar(turma_id)
+note right of DB
+  app.pode_ensinar(turma): administrador, ou
+  professor_validado = true, ativo e
+  turma.professor_id = usuário atual.
+end note
+alt professor não validado ou não é o professor da turma
+  DB --> API : erro 42501 (violação da política RLS)
+  API -> DB : ROLLBACK
+  API --> FE : 403 "Você não tem permissão para esta ação."
+else permitido
+  DB -> DB : gatilho auditoria → log_auditoria
+  loop cada trecho
+    API -> DB : insert trecho_material (material_id, numero, titulo,\ntexto, ponto_prova, pergunta, resposta)
+  end
+  API -> DB : insert aviso na turma ("Material publicado: ...")
+  API -> DB : COMMIT
+  API --> FE : 200 {id, trechos}
+end
+
+== Uso pelos estudantes da turma ==
+E -> FE : abre Slides & IA
+FE -> API : GET /api/materiais
+API -> DB : material + trechos do período vigente
+DB --> API : só turmas em que o estudante está matriculado\n(política leitura: app.turmas_visiveis())
+API --> FE : materiais com trechos
+E -> FE : busca um termo
+FE -> API : GET /api/materiais/busca?q=termo
+API -> DB : pontua trechos (sem acento; título vale o dobro)
+API --> FE : até 8 resultados com citação\n(aula · slide · professor)
+E -> FE : escolhe materiais e formato
+FE -> API : POST /api/materiais/gerar\n{materiais, formato: resumo | prova | cards}
+API -> DB : trechos dos materiais escolhidos (RLS)
+API -> API : resumo: 1ª frase de cada trecho;\nprova: trechos com ponto_prova;\ncards: trechos com pergunta e resposta
+API --> FE : {titulo, itens com citação}
+@enduml

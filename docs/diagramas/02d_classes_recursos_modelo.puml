@@ -1,0 +1,102 @@
+@startuml
+' Fonte: db/001_esquema.sql e db/004_autenticacao.sql. Classes cinza estão detalhadas em outra parte; enumerações em 02f.
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+hide empty members
+title Diagrama de classes (parte 4) – Recursos complementares e modelo preditivo
+
+class Usuario #EEEEEE
+class Matricula #EEEEEE
+package "Recursos complementares" {
+  class CategoriaAtividade {
+    - id : Integer
+    - nome : String {único}
+    - meta_horas : Integer
+    - cor : String = #4F46E5
+  }
+  class AtividadeComplementar {
+    - id : Integer
+    - descricao : String {1..200}
+    - horas : Decimal {0 < horas <= 200}
+    - data : Date
+    - comprovante : String [0..1]
+    - criada_em : DateTime
+  }
+  class Espaco {
+    - id : Integer
+    - nome : String {único}
+    - tipo : TipoEspaco
+    - capacidade : Integer
+    - bloco : String [0..1]
+    - abre : Time = 08:00
+    - fecha : Time = 22:00
+    - ativo : Boolean = true
+    + {static} ocupacao(dia : Date) : Horario[*]
+  }
+  class Reserva {
+    - id : Integer
+    - inicio : DateTime
+    - fim : DateTime
+    - status : StatusReserva = confirmada
+    - motivo : String [0..1]
+    - criada_em : DateTime
+  }
+  class ContatoInstitucional {
+    - id : Integer
+    - nome : String
+    - setor : String
+    - telefone : String [0..1]
+    - ramal : String [0..1]
+    - email : String [0..1]
+    - horario : String [0..1]
+    - ativo : Boolean = true
+  }
+}
+package "Ciência de dados" {
+  class ModeloPreditivo {
+    - id : Integer
+    - nome : String
+    - versao : String
+    - algoritmo : String
+    - variaveis : JSON
+    - parametros : JSON
+    - metricas : JSON
+    - base_treino : String
+    - treinado_em : DateTime
+    - ativo : Boolean = false {um ativo por nome}
+  }
+  class PredicaoRisco {
+    - id : Long
+    - variante : VarianteModelo
+    - probabilidade : Decimal {0..1}
+    - nivel : NivelRisco
+    - entradas : JSON
+    - fatores : JSON
+    - calculada_em : DateTime
+  }
+}
+Usuario "1" -- "0..*" AtividadeComplementar : aluno
+CategoriaAtividade "1" -- "0..*" AtividadeComplementar
+Espaco "1" -- "0..*" Reserva
+Usuario "1" -- "0..*" Reserva : solicitante
+Matricula "1" *-- "0..*" PredicaoRisco
+ModeloPreditivo "1" -- "0..*" PredicaoRisco : gerada por
+note bottom of Reserva
+  Restrição reserva_sem_conflito: duas reservas
+  confirmadas não se sobrepõem no mesmo espaço
+  (o banco rejeita com SQLSTATE 23P01).
+end note
+note bottom of PredicaoRisco
+  Gravada só quando as entradas mudam.
+  Nível alto pela primeira vez gera Notificacao.
+end note
+@enduml

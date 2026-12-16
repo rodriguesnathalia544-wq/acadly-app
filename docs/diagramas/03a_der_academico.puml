@@ -1,0 +1,166 @@
+@startuml
+' Gerado a partir de db/001_esquema.sql ... db/004_autenticacao.sql e server/migracoes.ts.
+' Notação: Engenharia da Informação (pé de galinha). '*' (exibido como ●) = NOT NULL
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam linetype ortho
+skinparam roundcorner 6
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+hide circle
+hide empty members
+
+title DER (parte 1) – Núcleo acadêmico e desempenho
+
+entity "instituicao" as instituicao {
+  * id : smallint <<PK>>
+  --
+  * nome : text
+  * sigla : text <<UK>>
+}
+entity "curso" as curso {
+  * id : smallint <<PK>>
+  --
+  * instituicao_id : smallint <<FK>>
+  * nome : text
+  * sigla : text
+  * total_semestres : smallint
+  * horas_complementares_exigidas : smallint
+  ..
+  UK (instituicao_id, sigla)
+}
+entity "periodo_letivo" as periodo_letivo {
+  * id : smallint <<PK>>
+  --
+  * codigo : text <<UK>>
+  * inicio : date
+  * fim : date
+  * semanas : smallint
+}
+entity "usuario" as usuario {
+  * id : uuid <<PK>>
+  --
+  * nome : text
+  * email : text <<UK>>
+  * papel : text
+    ra : text <<UK>>
+    curso_id : smallint <<FK>>
+    semestre_atual : smallint
+  * professor_validado : boolean
+  * ativo : boolean
+    auth_id : text <<FK, UK>>
+  * criado_em : timestamptz
+}
+entity "disciplina" as disciplina {
+  * id : smallint <<PK>>
+  --
+  * curso_id : smallint <<FK>>
+  * codigo : text <<UK>>
+  * nome : text
+  * sigla : text
+    semestre_sugerido : smallint
+  * total_aulas : smallint
+    limite_faltas : smallint <<gerada>>
+    anterior_id : smallint <<FK>>
+}
+entity "turma" as turma {
+  * id : integer <<PK>>
+  --
+  * disciplina_id : smallint <<FK>>
+  * periodo_id : smallint <<FK>>
+  * codigo : text
+  * turno : text
+    professor_id : uuid <<FK>>
+  * codigo_convite : text <<UK>>
+  ..
+  UK (disciplina_id, periodo_id, codigo)
+}
+entity "matricula" as matricula {
+  * id : integer <<PK>>
+  --
+  * aluno_id : uuid <<FK>>
+  * turma_id : integer <<FK>>
+  * representante : boolean
+  * situacao : text
+    media_final : numeric(4,2)
+  ..
+  UK (aluno_id, turma_id)
+}
+entity "horario_aula" as horario_aula {
+  * id : integer <<PK>>
+  --
+  * turma_id : integer <<FK>>
+  * dia_semana : smallint
+  * inicio : time
+  * fim : time
+  * sala : text
+}
+entity "avaliacao" as avaliacao {
+  * id : integer <<PK>>
+  --
+  * turma_id : integer <<FK>>
+  * titulo : text
+  * tipo : text
+    data : date
+  * peso : numeric(4,2)
+    sala : text
+    criado_por : uuid <<FK>>
+  ..
+  UK (turma_id, titulo)
+}
+entity "nota" as nota {
+  * id : integer <<PK>>
+  --
+  * avaliacao_id : integer <<FK>>
+  * aluno_id : uuid <<FK>>
+  * valor : numeric(4,2)
+  * registrada_em : timestamptz
+  ..
+  UK (avaliacao_id, aluno_id)
+}
+entity "falta" as falta {
+  * id : integer <<PK>>
+  --
+  * matricula_id : integer <<FK>>
+  * data : date
+  * quantidade : smallint
+  * justificada : boolean
+  * registrada_em : timestamptz
+  ..
+  UK (matricula_id, data)
+}
+entity "auth_user" as auth_user #EEEEEE {
+  * id : text <<PK>>
+}
+instituicao ||--o{ curso : instituicao_id
+curso |o--o{ usuario : curso_id
+auth_user |o--o| usuario : auth_id
+curso ||--o{ disciplina : curso_id
+disciplina |o--o{ disciplina : anterior_id
+disciplina ||--o{ turma : disciplina_id
+periodo_letivo ||--o{ turma : periodo_id
+usuario |o--o{ turma : professor_id
+usuario ||--o{ matricula : aluno_id
+turma ||--o{ matricula : turma_id
+turma ||--o{ horario_aula : turma_id
+turma ||--o{ avaliacao : turma_id
+usuario |o--o{ avaliacao : criado_por
+avaliacao ||--o{ nota : avaliacao_id
+usuario ||--o{ nota : aluno_id
+matricula ||--o{ falta : matricula_id
+legend right
+  <b>Legenda</b>
+  PK = chave primária · FK = chave estrangeira
+  UK = valor único · ● = NOT NULL
+  gerada = coluna calculada pelo banco
+  ||  exatamente um · |o  zero ou um
+  }o  zero ou muitos
+  Entidades cinza: detalhadas em outra parte
+endlegend
+
+@enduml

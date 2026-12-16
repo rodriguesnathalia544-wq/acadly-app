@@ -1,0 +1,168 @@
+@startuml
+' Gerado a partir de db/001_esquema.sql ... db/004_autenticacao.sql e server/migracoes.ts.
+' Notação: Engenharia da Informação (pé de galinha). '*' (exibido como ●) = NOT NULL
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam linetype ortho
+skinparam roundcorner 6
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+hide circle
+hide empty members
+
+title DER (parte 2) – Organização, comunicação e estudos
+
+entity "tarefa" as tarefa {
+  * id : integer <<PK>>
+  --
+  * aluno_id : uuid <<FK>>
+    turma_id : integer <<FK>>
+  * titulo : text
+    disciplina_texto : text
+    prazo : date
+  * prioridade : text
+  * concluida : boolean
+  * criada_em : timestamptz
+    concluida_em : timestamptz
+}
+entity "evento" as evento {
+  * id : integer <<PK>>
+  --
+  * titulo : text
+  * tipo : text
+  * inicio : timestamptz
+    fim : timestamptz
+    local : text
+    turma_id : integer <<FK>>
+    dono_id : uuid <<FK>>
+    avaliacao_id : integer <<FK>>
+    criado_por : uuid <<FK>>
+  * criado_em : timestamptz
+}
+entity "aviso" as aviso {
+  * id : integer <<PK>>
+  --
+    turma_id : integer <<FK>>
+    autor_id : uuid <<FK>>
+  * titulo : text
+  * mensagem : text
+  * tipo : text
+    origem : text
+  * publicado_em : timestamptz
+    expira_em : timestamptz
+}
+entity "leitura_aviso" as leitura_aviso {
+  * aviso_id : integer <<PK, FK>>
+  * usuario_id : uuid <<PK, FK>>
+  --
+  * lido_em : timestamptz
+}
+entity "notificacao" as notificacao {
+  * id : bigint <<PK>>
+  --
+  * usuario_id : uuid <<FK>>
+  * tipo : text
+  * titulo : text
+  * mensagem : text
+  * origem : text
+    referencia_id : integer
+  * criada_em : timestamptz
+    lida_em : timestamptz
+}
+entity "sessao_estudo" as sessao_estudo {
+  * id : integer <<PK>>
+  --
+  * aluno_id : uuid <<FK>>
+    turma_id : integer <<FK>>
+  * inicio : timestamptz
+  * duracao_min : smallint
+  * origem : text
+}
+entity "material" as material {
+  * id : integer <<PK>>
+  --
+  * turma_id : integer <<FK>>
+    autor_id : uuid <<FK>>
+  * titulo : text
+    arquivo_nome : text
+  * publicado_em : timestamptz
+  * status : text
+}
+entity "trecho_material" as trecho_material {
+  * id : integer <<PK>>
+  --
+  * material_id : integer <<FK>>
+  * numero : smallint
+  * titulo : text
+  * texto : text
+  * ponto_prova : boolean
+    pergunta : text
+    resposta : text
+  ..
+  UK (material_id, numero)
+}
+entity "base_conhecimento" as base_conhecimento {
+  * id : integer <<PK>>
+  --
+  * categoria : text
+  * palavras_chave : text[]
+  * resposta : text
+  * ativo : boolean
+    atualizado_por : uuid <<FK>>
+  * atualizado_em : timestamptz
+}
+entity "interacao_ia" as interacao_ia {
+  * id : bigint <<PK>>
+  --
+  * usuario_id : uuid <<FK>>
+  * canal : text
+  * pergunta : text
+  * resposta : text
+  * fontes : jsonb
+    turma_id : integer <<FK>>
+  * criada_em : timestamptz
+}
+entity "usuario" as usuario #EEEEEE {
+  * id : uuid <<PK>>
+}
+entity "turma" as turma #EEEEEE {
+  * id : integer <<PK>>
+}
+entity "avaliacao" as avaliacao #EEEEEE {
+  * id : integer <<PK>>
+}
+usuario ||--o{ tarefa : aluno_id
+turma |o--o{ tarefa : turma_id
+turma |o--o{ evento : turma_id
+usuario |o--o{ evento : dono_id
+avaliacao |o--o{ evento : avaliacao_id
+usuario |o--o{ evento : criado_por
+turma |o--o{ aviso : turma_id
+usuario |o--o{ aviso : autor_id
+aviso ||--o{ leitura_aviso : aviso_id
+usuario ||--o{ leitura_aviso : usuario_id
+usuario ||--o{ notificacao : usuario_id
+usuario ||--o{ sessao_estudo : aluno_id
+turma |o--o{ sessao_estudo : turma_id
+turma ||--o{ material : turma_id
+usuario |o--o{ material : autor_id
+material ||--o{ trecho_material : material_id
+usuario |o--o{ base_conhecimento : atualizado_por
+usuario ||--o{ interacao_ia : usuario_id
+turma |o--o{ interacao_ia : turma_id
+legend right
+  <b>Legenda</b>
+  PK = chave primária · FK = chave estrangeira
+  UK = valor único · ● = NOT NULL
+  gerada = coluna calculada pelo banco
+  ||  exatamente um · |o  zero ou um
+  }o  zero ou muitos
+  Entidades cinza: detalhadas em outra parte
+endlegend
+
+@enduml

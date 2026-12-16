@@ -1,0 +1,46 @@
+@startuml
+' Atividade: reserva de espaço (laboratório, sala de estudo ou sala de reunião).
+' Fonte: server/rotas/recursos.ts e db/001_esquema.sql (restrição reserva_sem_conflito).
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+title Diagrama de atividades – Reserva de espaço
+
+|Estudante|
+start
+:Abrir Reservas;
+repeat
+  :Escolher o dia;
+  |Sistema|
+  :Listar espaços ativos com horários de 2 h\n(livre, ocupado, minha, passado);
+  |Estudante|
+  :Escolher espaço e horário livre\n(motivo opcional);
+  |Sistema|
+  if (Dia já passou ou além do limite\nde antecedência?) then (sim)
+    :Responder 400 com a mensagem;
+  elseif (Horário fora da grade de 2 h\nou já começou?) then (sim)
+    :Responder 400 com a mensagem;
+  elseif (Limite de reservas futuras\natingido?) then (sim)
+    :Responder 409\n"Cancele uma para reservar outra";
+  else (não)
+    :Inserir reserva (status confirmada,\nfim = início + 2 h);
+    if (Restrição reserva_sem_conflito\nrecusou? (SQLSTATE 23P01)) then (sim)
+      :Responder 409 "Esse horário acabou de ser\nreservado por outra pessoa";
+      :Atualizar a grade de horários;
+    else (não)
+      :Registrar auditoria da reserva;
+      :Responder 200 (reserva confirmada);
+    endif
+  endif
+  |Estudante|
+repeat while (Reserva confirmada?) is (não) not (sim)
+:Ver a reserva em "Minhas reservas";
+if (Cancelar antes do início?) then (sim)
+  |Sistema|
+  :status = cancelada\n(horário volta a ficar livre);
+else (não)
+endif
+|Estudante|
+stop
+@enduml

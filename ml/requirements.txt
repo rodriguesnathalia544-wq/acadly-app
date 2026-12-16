@@ -1,0 +1,11 @@
+# Ambiente usado para treinar o modelo de risco (Python 3.13.14, Windows).
+# Instale com: ml\.venv\Scripts\python.exe -m pip install -r ml\requirements.txt
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.10.0
+matplotlib==3.11.2
+jupyter==1.1.1
+nbconvert==7.18.0
+nbformat==5.11.1
+ipykernel==7.4.0

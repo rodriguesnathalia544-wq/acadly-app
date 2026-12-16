@@ -1,0 +1,72 @@
+@startuml
+' Casos de uso (parte 3): Professor (validado pelo administrador) e Administrador (equipe da plataforma).
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+left to right direction
+title Casos de uso (parte 3) – Professor e Administrador
+
+actor "Professor" as PROF
+actor "Administrador" as ADM
+
+rectangle "Acadly" {
+  usecase "Entrar (login)" as UC_LOGIN
+  usecase "Consultar minhas turmas" as UC_TURMAS
+  usecase "Publicar material\n(com trechos)" as UC_MATERIAL
+  usecase "Publicar avaliação" as UC_AVAL
+  usecase "Publicar aviso" as UC_AVISO
+  usecase "Acompanhar leituras\ndo aviso" as UC_LEITURAS
+  usecase "Ver agregados da turma" as UC_AGREG
+  usecase "Verificar professor\nvalidado da turma" as UC_VALIDADO
+
+  usecase "Consultar resumo\nda plataforma" as UC_RESUMO
+  usecase "Validar professor" as UC_VALIDAR
+  usecase "Gerenciar usuários\n(ativar/desativar)" as UC_USUARIOS
+  usecase "Atribuir professor\ne representante" as UC_ATRIBUIR
+  usecase "Manter base\nde conhecimento" as UC_BASE
+  usecase "Manter espaços\ne contatos" as UC_ESPACOS
+  usecase "Atender solicitações\nLGPD" as UC_LGPD
+  usecase "Consultar auditoria" as UC_AUDIT
+  usecase "Consultar modelo ativo" as UC_MODELO
+}
+
+PROF --> UC_LOGIN
+PROF --> UC_TURMAS
+PROF --> UC_MATERIAL
+PROF --> UC_AVAL
+PROF --> UC_AVISO
+PROF --> UC_AGREG
+
+UC_LOGIN <-- ADM
+UC_RESUMO <-- ADM
+UC_VALIDAR <-- ADM
+UC_USUARIOS <-- ADM
+UC_ATRIBUIR <-- ADM
+UC_BASE <-- ADM
+UC_ESPACOS <-- ADM
+UC_LGPD <-- ADM
+UC_AUDIT <-- ADM
+UC_MODELO <-- ADM
+UC_AVISO <-- ADM
+
+UC_MATERIAL .> UC_VALIDADO : <<include>>
+UC_AGREG .> UC_VALIDADO : <<include>>
+UC_AVAL .> UC_VALIDADO : <<include>>
+UC_LEITURAS .> UC_AVISO : <<extend>>
+
+legend right
+  <b>Regras</b>
+  • Verificar professor validado: política RLS com app.pode_ensinar(turma)
+    (professor_validado = true e responsável pela turma).
+  • Agregados: só números (risco, faltas, médias, dúvidas frequentes)
+    e só em turmas com 5 ou mais estudantes cursando.
+  • O administrador publica avisos institucionais (sem turma).
+endlegend
+@enduml

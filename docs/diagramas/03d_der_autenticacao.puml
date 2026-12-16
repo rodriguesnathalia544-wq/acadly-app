@@ -1,0 +1,95 @@
+@startuml
+' Gerado a partir de db/001_esquema.sql ... db/004_autenticacao.sql e server/migracoes.ts.
+' Notação: Engenharia da Informação (pé de galinha). '*' (exibido como ●) = NOT NULL
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam linetype ortho
+skinparam roundcorner 6
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+hide circle
+hide empty members
+
+title DER (parte 4) – Autenticação (Better Auth) e controle de migrações
+
+entity "auth_user" as auth_user {
+  * id : text <<PK>>
+  --
+  * name : text
+  * email : text <<UK>>
+  * email_verified : boolean
+    image : text
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+entity "auth_session" as auth_session {
+  * id : text <<PK>>
+  --
+  * expires_at : timestamptz
+  * token : text <<UK>>
+  * created_at : timestamptz
+  * updated_at : timestamptz
+    ip_address : text
+    user_agent : text
+  * user_id : text <<FK>>
+}
+entity "auth_account" as auth_account {
+  * id : text <<PK>>
+  --
+  * account_id : text
+  * provider_id : text
+  * user_id : text <<FK>>
+    access_token : text
+    refresh_token : text
+    id_token : text
+    access_token_expires_at : timestamptz
+    refresh_token_expires_at : timestamptz
+    scope : text
+    password : text
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+entity "auth_verification" as auth_verification {
+  * id : text <<PK>>
+  --
+  * identifier : text
+  * value : text
+  * expires_at : timestamptz
+  * created_at : timestamptz
+  * updated_at : timestamptz
+}
+entity "migracao" as migracao {
+  * arquivo : text <<PK>>
+  --
+  * aplicada_em : timestamptz
+}
+entity "usuario" as usuario #EEEEEE {
+  * id : uuid <<PK>>
+}
+auth_user |o--o| usuario : auth_id
+auth_user ||--o{ auth_session : user_id
+auth_user ||--o{ auth_account : user_id
+note bottom of migracao
+  Criada por server/migracoes.ts:
+  registra cada arquivo db/NNN_*.sql aplicado.
+end note
+note right of auth_account
+  password = hash scrypt (provider_id = "credential").
+  O papel acadly_app não tem acesso a auth_*.
+end note
+legend right
+  <b>Legenda</b>
+  PK = chave primária · FK = chave estrangeira
+  UK = valor único · ● = NOT NULL
+  gerada = coluna calculada pelo banco
+  ||  exatamente um · |o  zero ou um
+  }o  zero ou muitos
+  Entidades cinza: detalhadas em outra parte
+endlegend
+
+@enduml

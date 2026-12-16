@@ -1,0 +1,58 @@
+@startuml
+' Implantação: ambiente local (PGlite) e produção (Node + PostgreSQL gerenciado),
+' mais o treinamento offline do modelo. Fonte: server/index.ts, server/banco.ts, server/auth.ts, package.json.
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam nodesep 40
+skinparam ranksep 50
+title Diagrama de implantação – Acadly
+
+package "Ambiente local (desenvolvimento e apresentação)" {
+  node "Computador do grupo" as PC {
+    node "Navegador" as NavL {
+      artifact "SPA React\n(http://127.0.0.1:8443)" as SpaL
+    }
+    node "Node.js 20 (npm run dev)" as NodeL {
+      component "Vite :8443\n(repassa /api)" as Vite
+      component "API Express :3001\n(tsx server/index.ts --dev)" as ApiL
+      database "PGlite (PostgreSQL em WebAssembly)\nserver/data/pg\nextensões btree_gist, pg_trgm, unaccent" as Pglite
+      file "server/data/.segredo\n(segredo dos cookies)" as Seg
+    }
+  }
+  SpaL --> Vite : HTTP
+  Vite --> ApiL : proxy /api\n(127.0.0.1)
+  ApiL --> Pglite : chamada em processo\n(conexão única)
+  ApiL ..> Seg : lê
+}
+
+package "Produção" {
+  node "Dispositivo do usuário\n(celular ou computador)" as Disp {
+    node "Navegador" as NavP {
+      artifact "SPA React\n(dist/)" as SpaP
+    }
+  }
+  node "Hospedagem Node.js 20\n(plataforma PaaS)" as Host {
+    component "API Express + arquivos dist/\n(npm start, HOST=0.0.0.0, PORT)" as ApiP
+    artifact "Variáveis de ambiente:\nDATABASE_URL, BETTER_AUTH_SECRET,\nURL_PUBLICA, NODE_ENV=production" as Env
+  }
+  database "PostgreSQL gerenciado\n(ex.: Supabase ou Neon)\nRLS + papel acadly_app" as Pg
+  SpaP --> ApiP : HTTPS (mesma origem)\ncookie httpOnly Secure
+  ApiP --> Pg : protocolo PostgreSQL com TLS\n(pool pg, até 10 conexões)
+  ApiP ..> Env : lê
+}
+
+package "Treinamento offline do modelo" {
+  node "Ambiente de ciência de dados\n(Python 3 + Jupyter)" as Jup {
+    artifact "Notebook em ml/\n(regressão logística)" as Nb
+    artifact "Base UCI\nStudent Performance" as Uci
+  }
+  artifact "src/shared/modeloRisco.ts\n(coeficientes, limiares,\nmétricas, preverRisco)" as Modelo
+  Uci --> Nb : treino e avaliação
+  Nb --> Modelo : exporta
+}
+
+Modelo ..> ApiL : importado no build;\nregistrado em modelo_preditivo
+Modelo ..> ApiP : importado no build;\nregistrado em modelo_preditivo
+@enduml

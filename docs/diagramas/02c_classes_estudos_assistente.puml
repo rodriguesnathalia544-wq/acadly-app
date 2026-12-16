@@ -1,0 +1,71 @@
+@startuml
+' Fonte: db/001_esquema.sql e db/004_autenticacao.sql. Classes cinza estão detalhadas em outra parte; enumerações em 02f.
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam roundcorner 6
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+hide empty members
+title Diagrama de classes (parte 3) – Estudos, materiais e assistente
+
+class Usuario #EEEEEE
+class Turma #EEEEEE
+package "Estudos" {
+  class SessaoEstudo {
+    - id : Integer
+    - inicio : DateTime
+    - duracao_min : Integer {1..600}
+    - origem : OrigemSessao = pomodoro
+  }
+  class Material {
+    - id : Integer
+    - titulo : String
+    - arquivo_nome : String [0..1]
+    - publicado_em : DateTime
+    - status : StatusMaterial = pronto
+  }
+  class TrechoMaterial {
+    - id : Integer
+    - numero : Integer {slide ou página, único no material}
+    - titulo : String
+    - texto : String
+    - ponto_prova : Boolean = false
+    - pergunta : String [0..1]
+    - resposta : String [0..1]
+  }
+  class BaseConhecimento {
+    - id : Integer
+    - categoria : String
+    - palavras_chave : String[*]
+    - resposta : String
+    - ativo : Boolean = true
+    - atualizado_em : DateTime
+  }
+  class InteracaoIA {
+    - id : Long
+    - canal : CanalInteracao
+    - pergunta : String
+    - resposta : String
+    - fontes : JSON = []
+    - criada_em : DateTime
+  }
+}
+Usuario "1" -- "0..*" SessaoEstudo : aluno
+Turma "0..1" -- "0..*" SessaoEstudo
+Turma "1" -- "0..*" Material
+Usuario "1" -- "0..*" Material : autor (professor)
+Material "1" *-- "0..*" TrechoMaterial
+Usuario "0..1" -- "0..*" BaseConhecimento : atualizado_por
+Usuario "1" -- "0..*" InteracaoIA : autor da pergunta
+Turma "0..1" -- "0..*" InteracaoIA
+note bottom of InteracaoIA
+  fontes: lista de {tipo: dados | aviso |
+  base | material, titulo, detalhe}.
+end note
+@enduml
