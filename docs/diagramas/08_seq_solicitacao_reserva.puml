@@ -1,0 +1,59 @@
+@startuml
+' Sequência: o professor solicita a reserva de um espaço; o Acadly só registra o pedido (teste de aceite CT020).
+' Fonte: server/rotas/recursos.ts (GET /api/espacos, GET/POST /api/reservas, MENSAGEM_SOLICITACAO),
+' src/app/telas/Reservas.tsx, db/001_banco_institucional.sql (inst.espaco, inst.reserva_espaco), db/004_seguranca.sql.
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+autonumber
+title Diagrama de sequência – Solicitação de reserva de espaço (CT020)
+
+actor "Professor" as P
+participant "Reserva de espaços\n(Reservas.tsx)" as FE
+participant "API\n(recursos.ts)" as API
+database "schema inst\n(ocupação oficial, só leitura)" as INST
+database "schema public\n(solicitacao_reserva)" as PUB
+actor "Faculdade\n(instituição)" as FAC
+
+P -> FE : escolhe o dia
+FE -> API : GET /api/espacos?dia=AAAA-MM-DD
+API -> API : exigirPapel("professor")\n(estudante: 403)
+API -> INST : [RLS: só professor] inst.espaco ativos\n(capacidade, bloco, abre, fecha)
+API -> INST : inst.reserva_espaco (ocupação oficial)
+API -> PUB : solicitacao_reserva (pedidos do próprio professor)
+API --> FE : horários de 2 h por espaço:\nlivre | ocupado | solicitado | passado
+
+P -> FE : escolhe um horário livre e informa o motivo
+FE -> API : POST /api/reservas {espaco_id, dia, hora, motivo}
+API -> API : dia não passado e até 14 dias à frente;\nhorário na grade de 2 h entre abre e fecha (400)
+API -> INST : existe inst.reserva_espaco sobreposta?
+alt horário ocupado na agenda oficial
+  API --> FE : 409 "Esse horário já está ocupado na agenda da faculdade."
+else livre na agenda oficial
+  API -> PUB : já existe solicitacao_reserva sobreposta?
+  alt já pedido
+    API --> FE : 409 "Você já pediu esse horário..."
+  else 5 ou mais pedidos futuros
+    API --> FE : 409 "Você já tem 5 pedidos para os próximos dias..."
+  else pode pedir
+    API -> PUB : insert solicitacao_reserva\n(solicitante_id, espaco_id, inicio, fim = inicio + 2 h, motivo)\n[RLS: solicitante = usuário atual e papel = professor]
+    note right of PUB : gatilho app.auditar → log_auditoria
+    API --> FE : 200 {ok, mensagem, solicitacao}
+    FE --> P : pop-up "Solicitação enviada":\n"Sua solicitação será analisada pela instituição.\nA confirmação será comunicada pelo e-mail\ninstitucional oficial."
+  end
+end
+
+note over INST
+  inst.reserva_espaco não muda: o Acadly não
+  tem permissão de escrita no schema inst.
+end note
+
+FAC --> P : resposta pelo e-mail institucional oficial\n(fora do Acadly; sem integração nesta demonstração)
+note over FE, PUB
+  Não há confirmação, cancelamento nem alteração de pedidos pelo Acadly
+  (solicitacao_reserva só tem políticas de select e insert).
+end note
+@enduml

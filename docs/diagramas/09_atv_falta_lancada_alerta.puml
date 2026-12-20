@@ -1,0 +1,59 @@
+@startuml
+' Atividades: a faculdade lança uma falta → o risco é recalculado → alerta de risco alto.
+' Fonte: server/risco.ts (calcularRiscos), server/rotas/desempenho.ts (/dashboard, /risco), db/003_funcoes.sql
+' (vw_variaveis_modelo), tests/api.test.ts (CT007).
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+title Diagrama de atividades – Falta lançada pela faculdade, risco recalculado e alerta
+
+|Faculdade (sistema acadêmico)|
+start
+:Lançar a falta do aluno\n(inst.falta: matrícula, data, aulas perdidas);
+note right
+  Fora do Acadly. Nesta demonstração,
+  o script server/seed.ts faz este papel.
+end note
+
+|Estudante|
+:Abrir o Meu Dashboard;
+
+|Acadly (API)|
+:Conferir sessão, conta ativa e papel estudante;
+:Ler faltas, notas e períodos do inst\n(RLS: só matrículas do próprio aluno);
+:Mostrar faltas, frequência, projeção\ne a data do último lançamento da faculdade;
+:Ler vw_variaveis_modelo\n(faltas, horas de estudo/semana,\nreprovações anteriores, nota da P1);
+while (Há outra matrícula cursando?) is (sim)
+  if (Tem nota da P1?) then (não)
+    :Usar a variante A;
+  else (sim)
+    :Usar a variante B;
+  endif
+  :Estimar a probabilidade de reprovação\ne o nível (baixo, médio, alto);
+  if (Entradas ou versão do modelo mudaram\ndesde a última predição?) then (sim)
+    :Gravar predicao_risco;
+    if (Nível passou a "alto"?) then (sim)
+      :Criar notificação urgente (origem = risco)\n"É um alerta, não uma certeza";
+    else (não)
+    endif
+  else (não)
+    :Não gravar nada;
+  endif
+endwhile (não)
+:Devolver o risco por disciplina com os fatores;
+
+|Estudante|
+:Ver a estimativa e o que mais pesa;
+if (Recebeu alerta de risco alto?) then (sim)
+  :Ver o alerta em Alertas;
+else (não)
+endif
+:Opcional: simular "e se eu..." (nada é gravado);
+stop
+@enduml

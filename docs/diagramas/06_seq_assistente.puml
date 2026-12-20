@@ -1,6 +1,6 @@
 @startuml
-' Sequência: pergunta ao assistente acadêmico (sem IA generativa).
-' Fonte: server/rotas/estudos.ts (POST /api/assistente) e server/assistente.ts (responder()).
+' Sequência: pergunta ao assistente acadêmico (regras e busca, sem IA generativa).
+' Fonte: server/rotas/estudos.ts (POST /api/assistente, GET /api/assistente/historico), server/assistente.ts (responder).
 skinparam shadowing false
 skinparam dpi 150
 skinparam defaultFontName Arial
@@ -8,60 +8,52 @@ skinparam defaultFontSize 12
 skinparam sequenceMessageAlign left
 skinparam responseMessageBelowArrow true
 autonumber
-title Diagrama de sequência – Assistente acadêmico
+title Diagrama de sequência – Assistente acadêmico (regras e busca, com fonte)
 
 actor "Estudante" as U
-participant "Front-end\n(Pergunte / Chatbot)" as FE
-participant "API Express\n(rotas/estudos.ts)" as API
-participant "assistente.ts\nresponder()" as AS
-database "PostgreSQL\n(RLS, papel acadly_app)" as DB
+participant "Assistente\n(Assistente.tsx ou Dashboard)" as FE
+participant "API\n(estudos.ts)" as API
+participant "assistente.ts\n(responder)" as A
+database "schema inst\n(só leitura)" as INST
+database "schema public" as PUB
 
 U -> FE : digita a pergunta
 FE -> API : POST /api/assistente {pergunta, canal}
-API -> API : exigirPapel("estudante");\nlimite de 20 perguntas/min
-API -> DB : BEGIN; set_config('app.usuario_id');\nSET LOCAL ROLE acadly_app
-API -> AS : responder(q, pergunta)
-AS -> AS : normaliza o texto (minúsculas, sem acento)
-AS -> DB : turmas visíveis do período (disciplina citada?)
+API -> API : exigirPapel("estudante");\nlimite de 20 perguntas/min; até 500 caracteres
+API -> PUB : comoUsuario (RLS)
+API -> A : responder(q, pergunta)
+A -> A : normaliza (minúsculas, sem acento)\ne identifica a disciplina citada
 
-group 1) Intenções sobre os próprios dados
-  AS -> AS : identifica a intenção por palavras\n(aula/sala, prova, falta, nota, horas\ncomplementares, risco, tarefa)
-  opt intenção reconhecida
-    AS -> DB : consulta horario_aula, avaliacao, vw_variaveis_modelo,\nnota, atividade_complementar, predicao_risco ou tarefa
-    DB --> AS : só linhas do próprio estudante (RLS)
-    AS --> API : resposta + fonte {tipo: "dados"}
-  end
-end
-group 2) Avisos da turma (últimos 30 dias)
-  AS -> DB : similarity() / word_similarity() (pg_trgm)\nsobre título e mensagem do aviso
-  opt pontuação >= 0,45
-    AS --> API : resposta + fonte {tipo: "aviso"}
-  end
-end
-group 3) Base de conhecimento (mantida pelo administrador)
-  AS -> DB : base_conhecimento ativa: conta palavras_chave\npresentes na pergunta
-  opt ao menos uma palavra-chave
-    AS --> API : resposta + fonte {tipo: "base", categoria}
-  end
-end
-group 4) Trechos dos materiais dos professores
-  AS -> DB : pontua trecho_material pelos termos\n(título vale o dobro), período vigente
-  opt algum trecho com pontuação > 0
-    AS --> API : até 2 trechos + fontes {tipo: "material", slide}
-  end
-end
-opt nada encontrado
-  AS --> API : "Não encontrei isso..." + sugestões (sem fontes)
+alt 1) pergunta sobre os dados do próprio estudante
+  A -> INST : horários, próximas provas, notas\n(turmas e matrículas do próprio aluno)
+  A -> PUB : faltas (vw_variaveis_modelo), risco (predicao_risco),\ntarefas, horas complementares (inst)
+  A --> API : resposta com fonte tipo "dados"
+else 2) aviso da turma parecido com a pergunta
+  A -> PUB : aviso das turmas visíveis (RLS)
+  A --> API : resposta com fonte tipo "aviso"
+else 3) base de conhecimento
+  A -> PUB : base_conhecimento ativa por palavras-chave
+  A --> API : resposta com fonte tipo "base"
+else 4) conteúdo dos materiais
+  A -> PUB : trecho_material + material das turmas visíveis\n(busca por termo, sem acento)
+  A --> API : trechos com citação\n(disciplina · pág./slide/parte · professor)
+else nada encontrado
+  A --> API : orientação sobre o que perguntar (sem fonte)
 end
 
-API -> DB : insert interacao_ia (usuario_id, canal, pergunta,\nresposta, fontes jsonb, turma_id)
-API -> DB : COMMIT
-API --> FE : 200 {resposta, fontes, turma_id}
-FE --> U : resposta com as fontes citadas
-note over AS, DB
-  As etapas são tentadas em ordem; a primeira que encontra
-  uma resposta encerra a busca. As perguntas registradas
-  alimentam as "dúvidas frequentes" dos agregados do professor
-  (termos citados por 3 ou mais estudantes diferentes).
+API -> PUB : insert interacao_assistente\n(usuario_id, canal, pergunta, resposta, fontes, turma_id)
+API -> PUB : COMMIT
+API --> FE : {resposta, fontes, turma_id}
+FE --> U : resposta com as fontes
+
+U -> FE : abre o histórico
+FE -> API : GET /api/assistente/historico
+API -> PUB : últimas 10 interacao_assistente do canal chatbot (RLS)
+API --> FE : histórico
+
+note over A
+  Não usa IA generativa: as respostas saem
+  de regras, consultas e busca em texto.
+  IA generativa fica como trabalho futuro.
 end note
 @enduml

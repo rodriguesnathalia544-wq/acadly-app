@@ -1,0 +1,57 @@
+@startuml
+' Atividades: solicitação de reserva de espaço pelo professor (o Acadly só registra o pedido).
+' Fonte: server/rotas/recursos.ts (GET /api/espacos, POST /api/reservas), src/app/telas/Reservas.tsx.
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+title Diagrama de atividades – Solicitação de reserva de espaço
+
+|Professor|
+start
+:Abrir Reserva de espaços e escolher o dia;
+
+|Acadly (API)|
+:Montar a grade de 2 h de cada espaço ativo\n(capacidade, bloco, abre e fecha);
+:Marcar cada horário: ocupado (agenda oficial da faculdade),\nsolicitado (pedido seu), passado ou livre;
+
+|Professor|
+:Escolher um horário livre e informar o motivo (opcional);
+
+|Acadly (API)|
+if (Dia passado, mais de 14 dias à frente\nou fora da grade de 2 h?) then (sim)
+  :Recusar (400) com a mensagem;
+  stop
+else (não)
+endif
+if (Horário ocupado em inst.reserva_espaco?) then (sim)
+  :Recusar (409) "Esse horário já está\nocupado na agenda da faculdade";
+  stop
+elseif (Já existe solicitação para o horário?) then (sim)
+  :Recusar (409) "Você já pediu esse horário";
+  stop
+elseif (Já tem 5 pedidos futuros?) then (sim)
+  :Recusar (409);
+  stop
+else (não)
+  :Gravar solicitacao_reserva\n(a ocupação oficial não muda);
+  :Registrar em log_auditoria (gatilho);
+endif
+
+|Professor|
+:Ver o pop-up "Sua solicitação será analisada pela instituição.\nA confirmação será comunicada pelo e-mail institucional oficial.";
+
+|Faculdade (instituição)|
+:Analisar o pedido e responder\npelo e-mail institucional oficial;
+note right
+  Fora do Acadly (demonstração:
+  sem integração de e-mail).
+  O Acadly não confirma nem cancela.
+end note
+stop
+@enduml

@@ -1,0 +1,156 @@
+@startuml
+' GERADO por docs/diagramas/ferramentas/gerar_classes.py: não edite à mão.
+' Fonte: db/001_banco_institucional.sql, db/002_banco_acadly.sql, db/003_funcoes.sql, db/004_seguranca.sql, db/005_autenticacao.sql e server/migracoes.ts.
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+  BackgroundColor<<inst>> #FFF7ED
+  BorderColor<<inst>> #C2410C
+}
+skinparam package {
+  BackgroundColor<<inst>> #FFFBF5
+  BorderColor<<inst>> #C2410C
+  BackgroundColor<<public>> #F8FAFF
+  BorderColor<<public>> #4F46E5
+}
+hide empty members
+hide <<public>> stereotype
+
+title Classes (parte 5) – Acadly (public): pedidos de reserva, modelo, LGPD, auditoria e autenticação
+
+package "Acadly (public)" <<public>> {
+class SolicitacaoReserva <<public>> {
+  + id : integer {id}
+  + inicio : timestamptz
+  + fim : timestamptz
+  + motivo : text [0..1]
+  + criada_em : timestamptz
+  ..
+  {unique (solicitante_id, espaco_id, inicio)}
+}
+class ModeloPreditivo <<public>> {
+  + id : smallint {id}
+  + nome : text
+  + versao : text
+  + algoritmo : text
+  + variaveis : jsonb
+  + parametros : jsonb
+  + metricas : jsonb
+  + base_treino : text
+  + treinado_em : timestamptz
+  + ativo : boolean {default false}
+  ..
+  {unique (nome, versao)}
+  {um ativo por nome}
+}
+class PredicaoRisco <<public>> {
+  + id : bigint {id}
+  + variante : VarianteModelo
+  + probabilidade : numeric(5,4)
+  + nivel : NivelRisco
+  + entradas : jsonb
+  + fatores : jsonb
+  + calculada_em : timestamptz
+}
+class SolicitacaoLgpd <<public>> {
+  + id : integer {id}
+  + tipo : TipoSolicitacaoLgpd
+  + detalhes : text [0..1]
+  + status : StatusSolicitacaoLgpd {default 'aberta'}
+  + criada_em : timestamptz
+  + resolvida_em : timestamptz [0..1]
+}
+class LogAuditoria <<public>> {
+  + id : bigint {id}
+  + acao : text
+  + entidade : text
+  + entidade_id : text [0..1]
+  + detalhes : jsonb {default '{}'}
+  + criado_em : timestamptz
+}
+class AuthUser <<public>> {
+  + id : text {id}
+  + name : text
+  + email : text {unique}
+  + email_verified : boolean {default false}
+  + image : text [0..1]
+  + created_at : timestamptz
+  + updated_at : timestamptz
+}
+class AuthSession <<public>> {
+  + id : text {id}
+  + expires_at : timestamptz
+  + token : text {unique}
+  + created_at : timestamptz
+  + updated_at : timestamptz
+  + ip_address : text [0..1]
+  + user_agent : text [0..1]
+}
+class AuthAccount <<public>> {
+  + id : text {id}
+  + account_id : text
+  + provider_id : text
+  + access_token : text [0..1]
+  + refresh_token : text [0..1]
+  + id_token : text [0..1]
+  + access_token_expires_at : timestamptz [0..1]
+  + refresh_token_expires_at : timestamptz [0..1]
+  + scope : text [0..1]
+  + password : text [0..1]
+  + created_at : timestamptz
+  + updated_at : timestamptz
+}
+class AuthVerification <<public>> {
+  + id : text {id}
+  + identifier : text
+  + value : text
+  + expires_at : timestamptz
+  + created_at : timestamptz
+  + updated_at : timestamptz
+}
+class Migracao <<public>> {
+  + arquivo : text {id}
+  + aplicada_em : timestamptz
+}
+}
+class Usuario <<public>> #EEEEEE {
+}
+class Espaco <<inst>> #EEEEEE {
+}
+class Matricula <<inst>> #EEEEEE {
+}
+AuthUser "0..1" -- "0..1" Usuario : auth >
+Usuario "1" -- "*" SolicitacaoReserva : solicitante >
+Espaco "1" -- "*" SolicitacaoReserva : espaco >
+Usuario "1" -- "*" PredicaoRisco : usuario >
+Matricula "1" -- "*" PredicaoRisco : matricula >
+ModeloPreditivo "1" -- "*" PredicaoRisco : modelo >
+Usuario "0..1" -- "*" SolicitacaoLgpd : usuario >
+Usuario "0..1" -- "*" SolicitacaoLgpd : resolvida_por >
+Usuario "0..1" -- "*" LogAuditoria : usuario >
+AuthUser "1" -- "*" AuthSession : user >
+AuthUser "1" -- "*" AuthAccount : user >
+note bottom of PredicaoRisco
+  Estimativa, não certeza. Nova linha só quando
+  as entradas (ou a versão do modelo) mudam.
+end note
+legend right
+  <b>Leitura</b>
+  {id} = chave primária · [0..1] = aceita nulo
+  Chaves estrangeiras aparecem como associações
+  (multiplicidade igual ao NOT NULL / UNIQUE do SQL)
+  <<inst>> = banco institucional representado:
+  o Acadly só consulta (SELECT); quem grava é a faculdade
+  Classes cinza: detalhadas em outra parte
+endlegend
+
+@enduml

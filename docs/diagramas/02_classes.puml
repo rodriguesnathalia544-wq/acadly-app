@@ -1,453 +1,551 @@
 @startuml
-' Diagrama de classes completo, gerado a partir das partes 02a-02f (mesmo conteúdo).
+' GERADO por docs/diagramas/ferramentas/gerar_classes.py: não edite à mão.
+' Fonte: db/001_banco_institucional.sql, db/002_banco_acadly.sql, db/003_funcoes.sql, db/004_seguranca.sql, db/005_autenticacao.sql e server/migracoes.ts.
 skinparam shadowing false
 skinparam dpi 110
 skinparam defaultFontName Arial
 skinparam defaultFontSize 12
-skinparam roundcorner 6
 skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
 skinparam class {
   BackgroundColor #FFFFFF
   BorderColor #4F46E5
   ArrowColor #475569
+  BackgroundColor<<inst>> #FFF7ED
+  BorderColor<<inst>> #C2410C
+}
+skinparam package {
+  BackgroundColor<<inst>> #FFFBF5
+  BorderColor<<inst>> #C2410C
+  BackgroundColor<<public>> #F8FAFF
+  BorderColor<<public>> #4F46E5
 }
 hide empty members
-title Diagrama de classes do Acadly (modelo de domínio completo)
+hide <<public>> stereotype
 
-package "Núcleo acadêmico" {
-  class Instituicao {
-    - id : Integer
-    - nome : String
-    - sigla : String {único}
-  }
-  class Curso {
-    - id : Integer
-    - nome : String
-    - sigla : String
-    - total_semestres : Integer = 8
-    - horas_complementares_exigidas : Integer = 200
-  }
-  class PeriodoLetivo {
-    - id : Integer
-    - codigo : String {único, ex.: 2026/2}
-    - inicio : Date
-    - fim : Date
-    - semanas : Integer = 16
-    + {static} periodoAtual() : PeriodoLetivo
-    + semanaDoPeriodo(data : Date) : Integer
-  }
-  class Usuario {
-    - id : UUID
-    - nome : String
-    - email : String {único}
-    - papel : Papel
-    - ra : String [0..1] {único}
-    - semestre_atual : Integer [0..1] {1..12}
-    - professor_validado : Boolean = false
-    - ativo : Boolean = true
-    - auth_id : String [0..1] {único}
-    - criado_em : DateTime
-    + ehAdmin() : Boolean
-    + podeEnsinar(turma : Turma) : Boolean
-    + podePublicarNaTurma(turma : Turma) : Boolean
-  }
-  class Disciplina {
-    - id : Integer
-    - codigo : String {único}
-    - nome : String
-    - sigla : String
-    - semestre_sugerido : Integer [0..1]
-    - total_aulas : Integer = 40
-    - /limite_faltas : Integer {= total_aulas / 4}
-  }
-  class Turma {
-    - id : Integer
-    - codigo : String {ex.: SI4N}
-    - turno : Turno = noturno
-    - codigo_convite : String {único, 6 caracteres}
-    + entrarNaTurma(codigo : String) : Matricula
-    + agregados() : JSON {só com 5 ou mais estudantes}
-  }
-  class Matricula {
-    - id : Integer
-    - representante : Boolean = false
-    - situacao : SituacaoMatricula = cursando
-    - media_final : Decimal [0..1] {0..10}
-  }
-  class HorarioAula {
-    - id : Integer
-    - dia_semana : Integer {1 = segunda .. 7}
-    - inicio : Time
-    - fim : Time
-    - sala : String
-  }
+title Modelo de classes do Acadly (completo) – banco institucional (inst) e banco do Acadly (public)
+
+package "Banco institucional (inst) – só leitura para o Acadly" <<inst>> {
+class Instituicao <<inst>> {
+  + id : smallint {id}
+  + nome : text
+  + sigla : text {unique}
 }
-package "Desempenho" {
-  class Avaliacao {
-    - id : Integer
-    - titulo : String {único na turma: P1, P2...}
-    - tipo : TipoAvaliacao
-    - data : Date [0..1]
-    - peso : Decimal = 1
-    - sala : String [0..1]
-  }
-  class Nota {
-    - id : Integer
-    - valor : Decimal {0..10}
-    - registrada_em : DateTime
-  }
-  class Falta {
-    - id : Integer
-    - data : Date {única por matrícula}
-    - quantidade : Integer = 1 {1..4 aulas}
-    - justificada : Boolean = false
-    - registrada_em : DateTime
-  }
+class Curso <<inst>> {
+  + id : smallint {id}
+  + nome : text
+  + sigla : text
+  + total_semestres : smallint {default 8}
+  + horas_complementares_exigidas : smallint {default 200}
+  ..
+  {unique (instituicao_id, sigla)}
 }
-package "Organização" {
-  class Tarefa {
-    - id : Integer
-    - titulo : String {1..200}
-    - disciplina_texto : String [0..1]
-    - prazo : Date [0..1]
-    - prioridade : Prioridade = media
-    - concluida : Boolean = false
-    - criada_em : DateTime
-    - concluida_em : DateTime [0..1]
-  }
-  class Evento {
-    - id : Integer
-    - titulo : String
-    - tipo : TipoEvento
-    - inicio : DateTime
-    - fim : DateTime [0..1]
-    - local : String [0..1]
-    - criado_em : DateTime
-  }
+class PeriodoLetivo <<inst>> {
+  + id : smallint {id}
+  + codigo : text {unique}
+  + inicio : date
+  + fim : date
+  + semanas : smallint {default 20}
 }
-package "Comunicação" {
-  class Aviso {
-    - id : Integer
-    - titulo : String {1..120}
-    - mensagem : String {1..2000}
-    - tipo : TipoAlerta = info
-    - origem : String [0..1]
-    - publicado_em : DateTime
-    - expira_em : DateTime [0..1]
-    + leituras() : JSON {lidas, total}
-  }
-  class LeituraAviso {
-    - lido_em : DateTime
-  }
-  class Notificacao {
-    - id : Long
-    - tipo : TipoAlerta
-    - titulo : String
-    - mensagem : String
-    - origem : OrigemNotificacao
-    - referencia_id : Integer [0..1]
-    - criada_em : DateTime
-    - lida_em : DateTime [0..1]
-  }
+class Aluno <<inst>> {
+  + id : integer {id}
+  + ra : text {unique}
+  + nome : text
+  + email_institucional : text {unique}
+  + semestre_atual : smallint [0..1]
+  + situacao : SituacaoAluno {default 'ativo'}
 }
-package "Estudos" {
-  class SessaoEstudo {
-    - id : Integer
-    - inicio : DateTime
-    - duracao_min : Integer {1..600}
-    - origem : OrigemSessao = pomodoro
-  }
-  class Material {
-    - id : Integer
-    - titulo : String
-    - arquivo_nome : String [0..1]
-    - publicado_em : DateTime
-    - status : StatusMaterial = pronto
-  }
-  class TrechoMaterial {
-    - id : Integer
-    - numero : Integer {slide ou página, único no material}
-    - titulo : String
-    - texto : String
-    - ponto_prova : Boolean = false
-    - pergunta : String [0..1]
-    - resposta : String [0..1]
-  }
-  class BaseConhecimento {
-    - id : Integer
-    - categoria : String
-    - palavras_chave : String[*]
-    - resposta : String
-    - ativo : Boolean = true
-    - atualizado_em : DateTime
-  }
-  class InteracaoIA {
-    - id : Long
-    - canal : CanalInteracao
-    - pergunta : String
-    - resposta : String
-    - fontes : JSON = []
-    - criada_em : DateTime
-  }
+class Docente <<inst>> {
+  + id : integer {id}
+  + registro : text {unique}
+  + nome : text
+  + email_institucional : text {unique}
+  + ativo : boolean {default true}
 }
-package "Recursos complementares" {
-  class CategoriaAtividade {
-    - id : Integer
-    - nome : String {único}
-    - meta_horas : Integer
-    - cor : String = #4F46E5
-  }
-  class AtividadeComplementar {
-    - id : Integer
-    - descricao : String {1..200}
-    - horas : Decimal {0 < horas <= 200}
-    - data : Date
-    - comprovante : String [0..1]
-    - criada_em : DateTime
-  }
-  class Espaco {
-    - id : Integer
-    - nome : String {único}
-    - tipo : TipoEspaco
-    - capacidade : Integer
-    - bloco : String [0..1]
-    - abre : Time = 08:00
-    - fecha : Time = 22:00
-    - ativo : Boolean = true
-    + {static} ocupacao(dia : Date) : Horario[*]
-  }
-  class Reserva {
-    - id : Integer
-    - inicio : DateTime
-    - fim : DateTime
-    - status : StatusReserva = confirmada
-    - motivo : String [0..1]
-    - criada_em : DateTime
-  }
-  class ContatoInstitucional {
-    - id : Integer
-    - nome : String
-    - setor : String
-    - telefone : String [0..1]
-    - ramal : String [0..1]
-    - email : String [0..1]
-    - horario : String [0..1]
-    - ativo : Boolean = true
-  }
+class Disciplina <<inst>> {
+  + id : smallint {id}
+  + codigo : text {unique}
+  + nome : text
+  + sigla : text
+  + semestre_sugerido : smallint [0..1]
+  + total_aulas : smallint {default 40}
+  + limite_faltas : smallint [0..1] {= (total_aulas / 4)::smallint}
 }
-package "Ciência de dados" {
-  class ModeloPreditivo {
-    - id : Integer
-    - nome : String
-    - versao : String
-    - algoritmo : String
-    - variaveis : JSON
-    - parametros : JSON
-    - metricas : JSON
-    - base_treino : String
-    - treinado_em : DateTime
-    - ativo : Boolean = false {um ativo por nome}
-  }
-  class PredicaoRisco {
-    - id : Long
-    - variante : VarianteModelo
-    - probabilidade : Decimal {0..1}
-    - nivel : NivelRisco
-    - entradas : JSON
-    - fatores : JSON
-    - calculada_em : DateTime
-  }
+class Turma <<inst>> {
+  + id : integer {id}
+  + codigo : text
+  + turno : Turno {default 'noturno'}
+  ..
+  {unique (disciplina_id, periodo_id, codigo)}
 }
-package "LGPD e auditoria" {
-  class SolicitacaoLGPD {
-    - id : Integer
-    - tipo : TipoSolicitacao
-    - detalhes : String [0..1]
-    - status : StatusSolicitacao = aberta
-    - criada_em : DateTime
-    - resolvida_em : DateTime [0..1]
-  }
-  class LogAuditoria {
-    - id : Long
-    - acao : String {insert, update, delete}
-    - entidade : String
-    - entidade_id : String [0..1]
-    - detalhes : JSON = {}
-    - criado_em : DateTime
-  }
+class Matricula <<inst>> {
+  + id : integer {id}
+  + situacao : SituacaoMatricula {default 'cursando'}
+  + media_final : numeric(4,2) [0..1]
+  ..
+  {unique (aluno_id, turma_id)}
 }
-package "Autenticação (Better Auth)" {
-  class AuthUser {
-    - id : String
-    - name : String
-    - email : String {único}
-    - email_verified : Boolean = false
-    - image : String [0..1]
-    - created_at : DateTime
-    - updated_at : DateTime
-  }
-  class AuthSession {
-    - id : String
-    - token : String {único}
-    - expires_at : DateTime
-    - ip_address : String [0..1]
-    - user_agent : String [0..1]
-    - created_at : DateTime
-    - updated_at : DateTime
-  }
-  class AuthAccount {
-    - id : String
-    - account_id : String
-    - provider_id : String
-    - password : String [0..1] {hash scrypt}
-    - access_token : String [0..1]
-    - refresh_token : String [0..1]
-    - id_token : String [0..1]
-    - access_token_expires_at : DateTime [0..1]
-    - refresh_token_expires_at : DateTime [0..1]
-    - scope : String [0..1]
-    - created_at : DateTime
-    - updated_at : DateTime
-  }
-  class AuthVerification {
-    - id : String
-    - identifier : String
-    - value : String
-    - expires_at : DateTime
-    - created_at : DateTime
-    - updated_at : DateTime
-  }
+class HorarioAula <<inst>> {
+  + id : integer {id}
+  + dia_semana : smallint
+  + inicio : time
+  + fim : time
+  + sala : text
 }
-Instituicao "1" -- "0..*" Curso : oferece >
-Curso "0..1" -- "0..*" Usuario : cursa <
-Curso "1" -- "0..*" Disciplina : compõe >
-Disciplina "0..1" -- "0..*" Disciplina : anterior >
-Disciplina "1" -- "0..*" Turma : é ofertada em >
-PeriodoLetivo "1" -- "0..*" Turma : ocorre em <
-Usuario "0..1" -- "0..*" Turma : leciona >
-Usuario "1" -- "0..*" Matricula : aluno
-Turma "1" -- "0..*" Matricula
-Turma "1" *-- "0..*" HorarioAula
-Turma "1" *-- "0..*" Avaliacao
-Usuario "0..1" -- "0..*" Avaliacao : criado_por
-Avaliacao "1" *-- "0..*" Nota
-Usuario "1" -- "0..*" Nota : aluno
-Matricula "1" *-- "0..*" Falta
-Usuario "1" -- "0..*" Tarefa : aluno
-Turma "0..1" -- "0..*" Tarefa
-Turma "0..1" -- "0..*" Evento : da turma
-Usuario "0..1" -- "0..*" Evento : dono (pessoal)
-Usuario "0..1" -- "0..*" Evento : criado_por
-Avaliacao "0..1" -- "0..*" Evento
-Turma "0..1" -- "0..*" Aviso : nulo = institucional
-Usuario "1" -- "0..*" Aviso : autor
-Aviso "1" *-- "0..*" LeituraAviso
-Usuario "1" -- "0..*" LeituraAviso : leitor
-Usuario "1" -- "0..*" Notificacao : destinatário
-Usuario "1" -- "0..*" SessaoEstudo : aluno
-Turma "0..1" -- "0..*" SessaoEstudo
-Turma "1" -- "0..*" Material
-Usuario "1" -- "0..*" Material : autor (professor)
-Material "1" *-- "0..*" TrechoMaterial
-Usuario "0..1" -- "0..*" BaseConhecimento : atualizado_por
-Usuario "1" -- "0..*" InteracaoIA : autor da pergunta
-Turma "0..1" -- "0..*" InteracaoIA
-Usuario "1" -- "0..*" AtividadeComplementar : aluno
-CategoriaAtividade "1" -- "0..*" AtividadeComplementar
-Espaco "1" -- "0..*" Reserva
-Usuario "1" -- "0..*" Reserva : solicitante
-Matricula "1" *-- "0..*" PredicaoRisco
-ModeloPreditivo "1" -- "0..*" PredicaoRisco : gerada por
-Usuario "1" -- "0..*" SolicitacaoLGPD : titular
-Usuario "0..1" -- "0..*" SolicitacaoLGPD : resolvida_por
-Usuario "0..1" -- "0..*" LogAuditoria : autor da ação
-AuthUser "0..1" -- "0..1" Usuario : auth_id
-AuthUser "1" *-- "0..*" AuthSession
-AuthUser "1" *-- "0..*" AuthAccount
-package "Enumerações" {
-  enum Papel {
-    estudante
-    professor
-    administrador
-  }
-  enum Turno {
-    matutino
-    vespertino
-    noturno
-  }
-  enum SituacaoMatricula {
-    cursando
-    aprovado
-    reprovado
-    trancado
-  }
-  enum TipoAvaliacao {
-    prova
-    trabalho
-    atividade
-  }
-  enum Prioridade {
-    alta
-    media
-    baixa
-  }
-  enum TipoEvento {
-    prova
-    entrega
-    financeiro
-    evento
-    pessoal
-  }
-  enum TipoAlerta {
-    urgente
-    aviso
-    info
-  }
-  enum OrigemNotificacao {
-    prazo
-    risco
-    sistema
-  }
-  enum OrigemSessao {
-    pomodoro
-    manual
-  }
-  enum StatusMaterial {
-    processando
-    pronto
-  }
-  enum CanalInteracao {
-    chatbot
-    dashboard
-  }
-  enum TipoEspaco {
-    laboratorio
-    sala_estudo
-    sala_reuniao
-  }
-  enum StatusReserva {
-    confirmada
-    cancelada
-  }
-  enum VarianteModelo {
-    A : faltas, horas de estudo, reprovações
-    B : variáveis de A + nota da P1
-  }
-  enum NivelRisco {
-    baixo
-    medio
-    alto
-  }
-  enum TipoSolicitacao {
-    acesso
-    correcao
-    exclusao
-    portabilidade
-  }
-  enum StatusSolicitacao {
-    aberta
-    atendida
-    recusada
-  }
+class Avaliacao <<inst>> {
+  + id : integer {id}
+  + titulo : text
+  + tipo : TipoAvaliacao
+  + data : date [0..1]
+  + peso : numeric(4,2) {default 1}
+  + sala : text [0..1]
+  ..
+  {unique (turma_id, titulo)}
 }
+class Nota <<inst>> {
+  + id : integer {id}
+  + valor : numeric(4,2)
+  + lancada_em : timestamptz
+  ..
+  {unique (avaliacao_id, matricula_id)}
+}
+class Falta <<inst>> {
+  + id : integer {id}
+  + data : date
+  + quantidade : smallint {default 1}
+  + justificada : boolean {default false}
+  + lancada_em : timestamptz
+  ..
+  {unique (matricula_id, data)}
+}
+class CategoriaAtividade <<inst>> {
+  + id : smallint {id}
+  + nome : text {unique}
+  + meta_horas : smallint
+  + cor : text {default '#4F46E5'}
+}
+class AtividadeComplementar <<inst>> {
+  + id : integer {id}
+  + descricao : text
+  + horas : numeric(5,1)
+  + data : date
+}
+class EventoInstitucional <<inst>> {
+  + id : integer {id}
+  + titulo : text
+  + tipo : TipoEventoInstitucional
+  + inicio : timestamptz
+  + fim : timestamptz [0..1]
+  + local : text [0..1]
+}
+class Espaco <<inst>> {
+  + id : smallint {id}
+  + nome : text {unique}
+  + tipo : TipoEspaco
+  + capacidade : smallint
+  + bloco : text [0..1]
+  + abre : time {default '08:00'}
+  + fecha : time {default '22:00'}
+  + ativo : boolean {default true}
+}
+class ReservaEspaco <<inst>> {
+  + id : integer {id}
+  + inicio : timestamptz
+  + fim : timestamptz
+  + finalidade : text [0..1]
+  ..
+  {reserva_sem_conflito: sem sobreposição por espaço}
+}
+class Contato <<inst>> {
+  + id : smallint {id}
+  + nome : text
+  + setor : text
+  + telefone : text [0..1]
+  + ramal : text [0..1]
+  + email : text [0..1]
+  + horario : text [0..1]
+  + ativo : boolean {default true}
+}
+enum SituacaoAluno <<inst>> {
+  ativo
+  trancado
+  formado
+  ..
+  usado em inst.aluno.situacao
+}
+enum Turno <<inst>> {
+  matutino
+  vespertino
+  noturno
+  ..
+  usado em inst.turma.turno
+}
+enum SituacaoMatricula <<inst>> {
+  cursando
+  aprovado
+  reprovado
+  trancado
+  ..
+  usado em inst.matricula.situacao
+}
+enum TipoAvaliacao <<inst>> {
+  prova
+  trabalho
+  atividade
+  ..
+  usado em inst.avaliacao.tipo
+}
+enum TipoEventoInstitucional <<inst>> {
+  prova
+  entrega
+  financeiro
+  evento
+  feriado
+  ..
+  usado em inst.evento.tipo
+}
+enum TipoEspaco <<inst>> {
+  laboratorio
+  sala_estudo
+  sala_reuniao
+  auditorio
+  ..
+  usado em inst.espaco.tipo
+}
+}
+package "Acadly (public)" <<public>> {
+class Usuario <<public>> {
+  + id : uuid {id}
+  + email : text {unique}
+  + nome : text
+  + papel : Papel
+  + ativo : boolean {default true}
+  + criado_em : timestamptz
+}
+class EventoPessoal <<public>> {
+  + id : integer {id}
+  + titulo : text
+  + tipo : TipoEventoPessoal {default 'pessoal'}
+  + inicio : timestamptz
+  + fim : timestamptz [0..1]
+  + local : text [0..1]
+  + criado_em : timestamptz
+  + atualizado_em : timestamptz
+}
+class Tarefa <<public>> {
+  + id : integer {id}
+  + titulo : text
+  + disciplina_texto : text [0..1]
+  + prazo : date [0..1]
+  + prioridade : Prioridade {default 'media'}
+  + concluida : boolean {default false}
+  + criada_em : timestamptz
+  + concluida_em : timestamptz [0..1]
+}
+class SessaoEstudo <<public>> {
+  + id : integer {id}
+  + inicio : timestamptz
+  + duracao_min : smallint
+  + origem : OrigemSessao {default 'pomodoro'}
+}
+class Aviso <<public>> {
+  + id : integer {id}
+  + titulo : text
+  + mensagem : text
+  + tipo : TipoAviso {default 'aviso'}
+  + origem : text [0..1]
+  + publicado_em : timestamptz
+  + expira_em : timestamptz [0..1]
+}
+class LeituraAviso <<public>> {
+  + lido_em : timestamptz
+  ..
+  {id = (aviso_id, usuario_id)}
+}
+class Notificacao <<public>> {
+  + id : bigint {id}
+  + tipo : TipoAviso
+  + titulo : text
+  + mensagem : text
+  + origem : OrigemNotificacao
+  + referencia_id : integer [0..1]
+  + criada_em : timestamptz
+  + lida_em : timestamptz [0..1]
+}
+class Material <<public>> {
+  + id : integer {id}
+  + titulo : text
+  + arquivo_nome : text [0..1]
+  + arquivo_tipo : TipoArquivo [0..1]
+  + arquivo_tamanho : integer [0..1]
+  + publicado_em : timestamptz
+}
+class ArquivoMaterial <<public>> {
+  + material_id : integer {id}
+  + conteudo : bytea
+  + sha256 : text
+}
+class TrechoMaterial <<public>> {
+  + id : integer {id}
+  + numero : smallint
+  + titulo : text
+  + texto : text
+  + ponto_prova : boolean {default false}
+  + pergunta : text [0..1]
+  + resposta : text [0..1]
+  ..
+  {unique (material_id, numero)}
+}
+class BaseConhecimento <<public>> {
+  + id : integer {id}
+  + categoria : text
+  + palavras_chave : text[]
+  + resposta : text
+  + ativo : boolean {default true}
+  + atualizado_em : timestamptz
+}
+class InteracaoAssistente <<public>> {
+  + id : bigint {id}
+  + canal : CanalAssistente
+  + pergunta : text
+  + resposta : text
+  + fontes : jsonb {default '[]'}
+  + criada_em : timestamptz
+}
+class SolicitacaoReserva <<public>> {
+  + id : integer {id}
+  + inicio : timestamptz
+  + fim : timestamptz
+  + motivo : text [0..1]
+  + criada_em : timestamptz
+  ..
+  {unique (solicitante_id, espaco_id, inicio)}
+}
+class ModeloPreditivo <<public>> {
+  + id : smallint {id}
+  + nome : text
+  + versao : text
+  + algoritmo : text
+  + variaveis : jsonb
+  + parametros : jsonb
+  + metricas : jsonb
+  + base_treino : text
+  + treinado_em : timestamptz
+  + ativo : boolean {default false}
+  ..
+  {unique (nome, versao)}
+  {um ativo por nome}
+}
+class PredicaoRisco <<public>> {
+  + id : bigint {id}
+  + variante : VarianteModelo
+  + probabilidade : numeric(5,4)
+  + nivel : NivelRisco
+  + entradas : jsonb
+  + fatores : jsonb
+  + calculada_em : timestamptz
+}
+class SolicitacaoLgpd <<public>> {
+  + id : integer {id}
+  + tipo : TipoSolicitacaoLgpd
+  + detalhes : text [0..1]
+  + status : StatusSolicitacaoLgpd {default 'aberta'}
+  + criada_em : timestamptz
+  + resolvida_em : timestamptz [0..1]
+}
+class LogAuditoria <<public>> {
+  + id : bigint {id}
+  + acao : text
+  + entidade : text
+  + entidade_id : text [0..1]
+  + detalhes : jsonb {default '{}'}
+  + criado_em : timestamptz
+}
+class AuthUser <<public>> {
+  + id : text {id}
+  + name : text
+  + email : text {unique}
+  + email_verified : boolean {default false}
+  + image : text [0..1]
+  + created_at : timestamptz
+  + updated_at : timestamptz
+}
+class AuthSession <<public>> {
+  + id : text {id}
+  + expires_at : timestamptz
+  + token : text {unique}
+  + created_at : timestamptz
+  + updated_at : timestamptz
+  + ip_address : text [0..1]
+  + user_agent : text [0..1]
+}
+class AuthAccount <<public>> {
+  + id : text {id}
+  + account_id : text
+  + provider_id : text
+  + access_token : text [0..1]
+  + refresh_token : text [0..1]
+  + id_token : text [0..1]
+  + access_token_expires_at : timestamptz [0..1]
+  + refresh_token_expires_at : timestamptz [0..1]
+  + scope : text [0..1]
+  + password : text [0..1]
+  + created_at : timestamptz
+  + updated_at : timestamptz
+}
+class AuthVerification <<public>> {
+  + id : text {id}
+  + identifier : text
+  + value : text
+  + expires_at : timestamptz
+  + created_at : timestamptz
+  + updated_at : timestamptz
+}
+class Migracao <<public>> {
+  + arquivo : text {id}
+  + aplicada_em : timestamptz
+}
+enum Papel {
+  estudante
+  professor
+  administrador
+  ..
+  usado em usuario.papel
+}
+enum TipoEventoPessoal {
+  academico
+  pessoal
+  ..
+  usado em evento_pessoal.tipo
+}
+enum Prioridade {
+  alta
+  media
+  baixa
+  ..
+  usado em tarefa.prioridade
+}
+enum OrigemSessao {
+  pomodoro
+  manual
+  ..
+  usado em sessao_estudo.origem
+}
+enum TipoAviso {
+  urgente
+  aviso
+  info
+  ..
+  usado em aviso.tipo
+  usado em notificacao.tipo
+}
+enum OrigemNotificacao {
+  prazo
+  risco
+  sistema
+  ..
+  usado em notificacao.origem
+}
+enum TipoArquivo {
+  pdf
+  pptx
+  docx
+  ..
+  usado em material.arquivo_tipo
+}
+enum CanalAssistente {
+  chatbot
+  dashboard
+  ..
+  usado em interacao_assistente.canal
+}
+enum VarianteModelo {
+  A
+  B
+  ..
+  usado em predicao_risco.variante
+}
+enum NivelRisco {
+  baixo
+  medio
+  alto
+  ..
+  usado em predicao_risco.nivel
+}
+enum TipoSolicitacaoLgpd {
+  acesso
+  correcao
+  exclusao
+  portabilidade
+  ..
+  usado em solicitacao_lgpd.tipo
+}
+enum StatusSolicitacaoLgpd {
+  aberta
+  atendida
+  recusada
+  ..
+  usado em solicitacao_lgpd.status
+}
+}
+Instituicao "1" -- "*" Curso : instituicao >
+Curso "1" -- "*" Aluno : curso >
+Curso "1" -- "*" Disciplina : curso >
+Disciplina "0..1" -- "*" Disciplina : anterior >
+Disciplina "1" -- "*" Turma : disciplina >
+PeriodoLetivo "1" -- "*" Turma : periodo >
+Docente "0..1" -- "*" Turma : docente >
+Aluno "1" -- "*" Matricula : aluno >
+Turma "1" -- "*" Matricula : turma >
+Turma "1" -- "*" HorarioAula : turma >
+Turma "1" -- "*" Avaliacao : turma >
+Avaliacao "1" -- "*" Nota : avaliacao >
+Matricula "1" -- "*" Nota : matricula >
+Matricula "1" -- "*" Falta : matricula >
+Aluno "1" -- "*" AtividadeComplementar : aluno >
+CategoriaAtividade "1" -- "*" AtividadeComplementar : categoria >
+Turma "0..1" -- "*" EventoInstitucional : turma >
+Avaliacao "0..1" -- "*" EventoInstitucional : avaliacao >
+Espaco "1" -- "*" ReservaEspaco : espaco >
+Aluno "0..1" -- "0..1" Usuario : aluno >
+Docente "0..1" -- "0..1" Usuario : docente >
+AuthUser "0..1" -- "0..1" Usuario : auth >
+Usuario "1" -- "*" EventoPessoal : dono >
+Usuario "1" -- "*" Tarefa : usuario >
+Turma "0..1" -- "*" Tarefa : turma >
+Usuario "1" -- "*" SessaoEstudo : usuario >
+Turma "0..1" -- "*" SessaoEstudo : turma >
+Turma "1" -- "*" Aviso : turma >
+Usuario "0..1" -- "*" Aviso : autor >
+Aviso "1" -- "*" LeituraAviso : aviso >
+Usuario "1" -- "*" LeituraAviso : usuario >
+Usuario "1" -- "*" Notificacao : usuario >
+Turma "1" -- "*" Material : turma >
+Usuario "0..1" -- "*" Material : autor >
+Material "1" -- "0..1" ArquivoMaterial : material >
+Material "1" -- "*" TrechoMaterial : material >
+Usuario "0..1" -- "*" BaseConhecimento : atualizado_por >
+Usuario "1" -- "*" InteracaoAssistente : usuario >
+Turma "0..1" -- "*" InteracaoAssistente : turma >
+Usuario "1" -- "*" SolicitacaoReserva : solicitante >
+Espaco "1" -- "*" SolicitacaoReserva : espaco >
+Usuario "1" -- "*" PredicaoRisco : usuario >
+Matricula "1" -- "*" PredicaoRisco : matricula >
+ModeloPreditivo "1" -- "*" PredicaoRisco : modelo >
+Usuario "0..1" -- "*" SolicitacaoLgpd : usuario >
+Usuario "0..1" -- "*" SolicitacaoLgpd : resolvida_por >
+Usuario "0..1" -- "*" LogAuditoria : usuario >
+AuthUser "1" -- "*" AuthSession : user >
+AuthUser "1" -- "*" AuthAccount : user >
+legend right
+  <b>Leitura</b>
+  {id} = chave primária · [0..1] = aceita nulo
+  Chaves estrangeiras aparecem como associações
+  (multiplicidade igual ao NOT NULL / UNIQUE do SQL)
+  <<inst>> = banco institucional representado:
+  o Acadly só consulta (SELECT); quem grava é a faculdade
+endlegend
+
 @enduml

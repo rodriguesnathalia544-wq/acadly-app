@@ -1,6 +1,7 @@
 @startuml
-' Sequência: cálculo do risco de reprovação ao abrir o dashboard.
-' Fonte: server/rotas/desempenho.ts (GET /api/risco), server/risco.ts, db/002_funcoes.sql (vw_variaveis_modelo).
+' Sequência: a faculdade lança uma falta ou nota e o Dashboard recalcula o risco (teste de aceite CT007).
+' Fonte: server/rotas/desempenho.ts (/dashboard, /risco, /risco/simular), server/risco.ts (calcularRiscos),
+' src/shared/modeloRisco.ts (preverRisco), db/003_funcoes.sql (vw_variaveis_modelo), tests/api.test.ts (CT007).
 skinparam shadowing false
 skinparam dpi 150
 skinparam defaultFontName Arial
@@ -8,57 +9,63 @@ skinparam defaultFontSize 12
 skinparam sequenceMessageAlign left
 skinparam responseMessageBelowArrow true
 autonumber
-title Diagrama de sequência – Risco de reprovação no dashboard
+title Diagrama de sequência – Falta ou nota lançada pela faculdade e risco recalculado (CT007)
 
+actor "Faculdade\n(sistema acadêmico)" as FAC
 actor "Estudante" as U
-participant "Front-end\n(Meu Dashboard)" as FE
-participant "API Express\n(rotas/desempenho.ts)" as API
-participant "risco.ts\ncalcularRiscos()" as RS
-participant "Modelo exportado\n(src/shared/modeloRisco.ts)" as ML
-database "PostgreSQL\n(RLS, papel acadly_app)" as DB
+participant "Meu Dashboard\n(Dashboard.tsx)" as FE
+participant "API\n(desempenho.ts)" as API
+participant "risco.ts\n(calcularRiscos)" as R
+participant "modeloRisco.ts\n(preverRisco)" as M
+database "schema inst\n(banco institucional)" as INST
+database "schema public\n(Acadly)" as PUB
 
+== A faculdade lança o dado (fora do Acadly) ==
+FAC -> INST : insert inst.falta (matricula_id, data, quantidade)\nou insert inst.nota (avaliacao_id, matricula_id, valor)
+note right of FAC
+  Nesta demonstração quem grava no inst é o
+  script server/seed.ts (e o teste CT007, com
+  permissão de dono). O papel acadly_app só lê.
+end note
+
+== O estudante abre o Dashboard ==
 U -> FE : abre Meu Dashboard
 FE -> API : GET /api/dashboard
-API --> FE : indicadores (notas, faltas, horas de estudo)
+API -> INST : [RLS] faltas, notas ponderadas, períodos
+API -> PUB : [RLS] vw_variaveis_modelo (horas de estudo/semana)
+API --> FE : faltas, frequência, médias,\natualizado_pela_faculdade_em
+
 FE -> API : GET /api/risco
-API -> API : exigirPapel("estudante")
-API -> DB : BEGIN; set_config('app.usuario_id');\nSET LOCAL ROLE acadly_app
-API -> RS : calcularRiscos(q, {notificar: true})
-RS -> DB : select * from vw_variaveis_modelo
-note right of DB
-  View com security_invoker: a RLS de matricula
-  devolve só as matrículas do próprio estudante
-  no período vigente (situação = cursando).
-  Colunas: faltas, horas_estudo_semana,
-  reprovacoes_anteriores, nota_p1.
-end note
-DB --> RS : uma linha por disciplina
-loop para cada matrícula
-  RS -> ML : preverRisco({faltas, horasEstudoSemana,\nreprovacoesAnteriores, notaP1})
-  ML --> RS : {modelo: A ou B, probabilidade, nivel, fatores}
-  note right of ML
-    Variante A: sem nota.
-    Variante B: quando a nota da P1 existe.
-  end note
-  RS -> DB : select entradas, nivel, modelo_id from predicao_risco\nwhere matricula_id = ? order by calculada_em desc limit 1
-  alt primeira predição, entradas mudaram ou modelo mudou
-    RS -> DB : insert predicao_risco (matricula_id, modelo_id,\nvariante, probabilidade, nivel, entradas, fatores)
-    opt nivel = 'alto' e o nível anterior não era 'alto'
-      RS -> DB : insert notificacao (tipo 'urgente', origem 'risco',\n"Risco alto em <disciplina>")
+API -> R : calcularRiscos(q, {notificar: true})
+R -> PUB : select * from vw_variaveis_modelo\n(security_invoker: só as matrículas do próprio aluno)
+PUB -> INST : faltas, reprovações anteriores, nota da P1
+PUB --> R : uma linha por matrícula cursando
+loop cada matrícula
+  R -> M : preverRisco({faltas, horasEstudoSemana,\nreprovacoesAnteriores, notaP1})
+  alt sem nota da P1
+    M -> M : variante A (faltas, horas de estudo/semana,\nreprovações anteriores)
+  else com nota da P1
+    M -> M : variante B (faltas, reprovações anteriores, nota da P1)
+  end
+  M --> R : {modelo, probabilidade, nivel, fatores, versao}
+  R -> PUB : última predicao_risco da matrícula
+  alt entradas ou versão do modelo mudaram
+    R -> PUB : insert predicao_risco (usuario_id, matricula_id,\nmodelo_id, variante, probabilidade, nivel, entradas, fatores)
+    opt nível passou a "alto"
+      R -> PUB : insert notificacao (tipo = urgente, origem = risco):\n"Pela estimativa do modelo... É um alerta, não uma certeza"
     end
   else entradas iguais
-    RS -> RS : não grava nada
+    R -> R : não grava nada
   end
 end
-RS --> API : {disponivel, modelo, itens}
-API -> DB : COMMIT
-API --> FE : 200 JSON
-FE --> U : risco por disciplina, fatores que mais pesam\ne alerta quando o risco é alto
+R --> API : itens + dados do modelo (v2026.12.2)
+API --> FE : risco por disciplina
+FE --> U : probabilidade estimada, nível e fatores\n(texto sempre como estimativa)
 
 == Simulação "e se eu..." ==
-U -> FE : altera faltas, horas de estudo ou nota
+U -> FE : altera faltas, horas ou nota da P1
 FE -> API : POST /api/risco/simular
-API -> ML : preverRisco(entrada)
-ML --> API : resultado
-API --> FE : 200 JSON (nada é gravado)
+API -> M : preverRisco(entrada)
+M --> API : resultado
+API --> FE : resultado (nada é gravado)
 @enduml

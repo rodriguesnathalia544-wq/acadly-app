@@ -1,0 +1,127 @@
+@startuml
+' GERADO por docs/diagramas/ferramentas/gerar_classes.py: não edite à mão.
+' Fonte: db/001_banco_institucional.sql, db/002_banco_acadly.sql, db/003_funcoes.sql, db/004_seguranca.sql, db/005_autenticacao.sql e server/migracoes.ts.
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+  BackgroundColor<<inst>> #FFF7ED
+  BorderColor<<inst>> #C2410C
+}
+skinparam package {
+  BackgroundColor<<inst>> #FFFBF5
+  BorderColor<<inst>> #C2410C
+  BackgroundColor<<public>> #F8FAFF
+  BorderColor<<public>> #4F46E5
+}
+hide empty members
+hide <<public>> stereotype
+
+title Classes (parte 3) – Acadly (public): contas, organização e comunicação
+
+package "Acadly (public)" <<public>> {
+class Usuario <<public>> {
+  + id : uuid {id}
+  + email : text {unique}
+  + nome : text
+  + papel : Papel
+  + ativo : boolean {default true}
+  + criado_em : timestamptz
+}
+class EventoPessoal <<public>> {
+  + id : integer {id}
+  + titulo : text
+  + tipo : TipoEventoPessoal {default 'pessoal'}
+  + inicio : timestamptz
+  + fim : timestamptz [0..1]
+  + local : text [0..1]
+  + criado_em : timestamptz
+  + atualizado_em : timestamptz
+}
+class Tarefa <<public>> {
+  + id : integer {id}
+  + titulo : text
+  + disciplina_texto : text [0..1]
+  + prazo : date [0..1]
+  + prioridade : Prioridade {default 'media'}
+  + concluida : boolean {default false}
+  + criada_em : timestamptz
+  + concluida_em : timestamptz [0..1]
+}
+class SessaoEstudo <<public>> {
+  + id : integer {id}
+  + inicio : timestamptz
+  + duracao_min : smallint
+  + origem : OrigemSessao {default 'pomodoro'}
+}
+class Aviso <<public>> {
+  + id : integer {id}
+  + titulo : text
+  + mensagem : text
+  + tipo : TipoAviso {default 'aviso'}
+  + origem : text [0..1]
+  + publicado_em : timestamptz
+  + expira_em : timestamptz [0..1]
+}
+class LeituraAviso <<public>> {
+  + lido_em : timestamptz
+  ..
+  {id = (aviso_id, usuario_id)}
+}
+class Notificacao <<public>> {
+  + id : bigint {id}
+  + tipo : TipoAviso
+  + titulo : text
+  + mensagem : text
+  + origem : OrigemNotificacao
+  + referencia_id : integer [0..1]
+  + criada_em : timestamptz
+  + lida_em : timestamptz [0..1]
+}
+}
+class Aluno <<inst>> #EEEEEE {
+}
+class Docente <<inst>> #EEEEEE {
+}
+class AuthUser <<public>> #EEEEEE {
+}
+class Turma <<inst>> #EEEEEE {
+}
+Aluno "0..1" -- "0..1" Usuario : aluno >
+Docente "0..1" -- "0..1" Usuario : docente >
+AuthUser "0..1" -- "0..1" Usuario : auth >
+Usuario "1" -- "*" EventoPessoal : dono >
+Usuario "1" -- "*" Tarefa : usuario >
+Turma "0..1" -- "*" Tarefa : turma >
+Usuario "1" -- "*" SessaoEstudo : usuario >
+Turma "0..1" -- "*" SessaoEstudo : turma >
+Turma "1" -- "*" Aviso : turma >
+Usuario "0..1" -- "*" Aviso : autor >
+Aviso "1" -- "*" LeituraAviso : aviso >
+Usuario "1" -- "*" LeituraAviso : usuario >
+Usuario "1" -- "*" Notificacao : usuario >
+note bottom of Usuario
+  aluno preenchido ⇔ papel = estudante;
+  docente preenchido ⇔ papel = professor.
+  E-mail, nome, papel e vínculo vêm da faculdade
+  e não mudam pela API (gatilho proteger_usuario).
+end note
+legend right
+  <b>Leitura</b>
+  {id} = chave primária · [0..1] = aceita nulo
+  Chaves estrangeiras aparecem como associações
+  (multiplicidade igual ao NOT NULL / UNIQUE do SQL)
+  <<inst>> = banco institucional representado:
+  o Acadly só consulta (SELECT); quem grava é a faculdade
+  Classes cinza: detalhadas em outra parte
+endlegend
+
+@enduml

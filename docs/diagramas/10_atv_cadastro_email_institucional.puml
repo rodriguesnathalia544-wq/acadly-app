@@ -1,0 +1,63 @@
+@startuml
+' Atividades: cadastro com e-mail institucional. O papel e o nome vêm do cadastro da faculdade.
+' Fonte: server/auth.ts (databaseHooks.user.create.before/after, localizarVinculo, vincularConta),
+' server/app.ts (carregarUsuario), tests/api.test.ts ("só e-mail institucional se cadastra...").
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+title Diagrama de atividades – Cadastro com e-mail institucional
+
+|Pessoa|
+start
+:Informar nome, e-mail institucional e senha;
+
+|Acadly (API + Better Auth)|
+if (Mais de 5 cadastros no último minuto\nvindos do mesmo IP?) then (sim)
+  :Recusar (429);
+  stop
+else (não)
+endif
+if (Senha com 8 a 72 caracteres\ne nome com 2 a 100 letras?) then (não)
+  :Recusar (400) com a mensagem;
+  stop
+else (sim)
+endif
+:Procurar o e-mail (em minúsculas)\nnas contas do Acadly;
+if (Conta com login já existe?) then (sim)
+  :Recusar (422)\n"Este e-mail já tem conta no Acadly";
+  stop
+elseif (Conta preparada do administrador?) then (sim)
+  :Vínculo = conta preparada;
+else (não)
+  |Faculdade (banco institucional, só leitura)|
+  :Consultar inst.aluno (situação ativo)\ne inst.docente (ativo);
+  if (E-mail encontrado?) then (não)
+    |Acadly (API + Better Auth)|
+    :Recusar (403)\n"Use o seu e-mail institucional...";
+    stop
+  else (sim)
+    |Acadly (API + Better Auth)|
+    :Vínculo = aluno → papel estudante\nou docente → papel professor;
+  endif
+endif
+:Usar o nome do cadastro da faculdade;
+:Gravar auth_user e auth_account\n(senha só como hash scrypt);
+:Criar a conta usuario (e-mail, nome, papel,\naluno_id ou docente_id, auth_id)\nou ligar a conta preparada (auth_id);
+:Criar a sessão (cookie httpOnly, 7 dias);
+
+|Pessoa|
+:Entrar no Acadly com o menu do seu papel\n(estudante, professor ou administrador);
+note right
+  Não existe pedido de perfil de professor
+  nem validação manual: o papel vem da faculdade.
+  Nem o administrador muda e-mail, papel ou
+  vínculo depois (gatilho app.proteger_usuario).
+end note
+stop
+@enduml

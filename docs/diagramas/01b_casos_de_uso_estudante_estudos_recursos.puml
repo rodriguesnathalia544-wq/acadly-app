@@ -1,5 +1,7 @@
 @startuml
-' Casos de uso (parte 2): apoio aos estudos, recursos complementares e privacidade (LGPD).
+' Casos de uso (parte 2): estudos, assistente, recursos e privacidade do Estudante.
+' Fonte: server/rotas/estudos.ts, server/rotas/organizacao.ts (/estudo), server/rotas/recursos.ts,
+' server/rotas/perfil.ts, server/assistente.ts, server/exportacao.ts, src/app/Shell.tsx.
 skinparam shadowing false
 skinparam dpi 150
 skinparam defaultFontName Arial
@@ -14,54 +16,59 @@ left to right direction
 title Casos de uso (parte 2) – Estudante: estudos, recursos e privacidade
 
 actor "Estudante" as EST
+actor "Faculdade\n(sistema acadêmico)" as FAC <<sistema externo>>
 
 rectangle "Acadly" {
   usecase "Consultar materiais\nda turma" as UC_MAT
-  usecase "Buscar nos materiais" as UC_BUSCA
-  usecase "Gerar resumo, pontos de\nprova ou flashcards" as UC_GERAR
-  usecase "Perguntar ao assistente" as UC_ASSIST
+  usecase "Baixar o arquivo\ndo material" as UC_BAIXAR
+  usecase "Buscar no texto\ndos materiais" as UC_BUSCA
+  usecase "Montar resumo, pontos de\nprova ou flashcards\n(por regra, com a fonte)" as UC_GERAR
+  usecase "Perguntar ao assistente\n(regras e busca, com fonte)" as UC_ASSIST
+  usecase "Consultar histórico\ndo assistente" as UC_HIST
   usecase "Usar Pomodoro" as UC_POMO
   usecase "Registrar sessão\nde estudo" as UC_SESSAO
-  usecase "Registrar horas\ncomplementares" as UC_HORAS
-  usecase "Consultar horas\npor categoria" as UC_HORASCAT
-  usecase "Reservar espaço" as UC_RESERVA
-  usecase "Verificar conflito\nde horário" as UC_CONFLITO
-  usecase "Cancelar reserva" as UC_CANCELA
-  usecase "Consultar contatos\ninstitucionais" as UC_CONTATOS
-  usecase "Exportar meus dados" as UC_EXPORTAR
-  usecase "Solicitar atendimento\nLGPD" as UC_LGPD
-  usecase "Solicitar perfil\nde professor" as UC_PERFPROF
+  usecase "Consultar horas\ncomplementares" as UC_HORAS
+  usecase "Consultar guia\nde contatos" as UC_CONTATOS
+  usecase "Consultar perfil\n(dados da faculdade)" as UC_PERFIL
+  usecase "Exportar meus dados\n(planilha .xlsx)" as UC_EXPORT
+  usecase "Solicitar acesso aos dados\nou exclusão da conta (LGPD)" as UC_LGPD
 }
 
 EST --> UC_MAT
+EST --> UC_BUSCA
 EST --> UC_GERAR
 EST --> UC_ASSIST
 EST --> UC_POMO
 EST --> UC_HORAS
-EST --> UC_RESERVA
-EST --> UC_CANCELA
 EST --> UC_CONTATOS
-EST --> UC_EXPORTAR
+EST --> UC_PERFIL
+EST --> UC_EXPORT
 EST --> UC_LGPD
-EST --> UC_PERFPROF
 
-UC_BUSCA .> UC_MAT : <<extend>>
+UC_BAIXAR .> UC_MAT : <<extend>>
+UC_HIST .> UC_ASSIST : <<extend>>
 UC_POMO .> UC_SESSAO : <<include>>
-UC_HORASCAT .> UC_HORAS : <<extend>>
-UC_RESERVA .> UC_CONFLITO : <<include>>
+
+UC_HORAS --> FAC : lê horas homologadas
+UC_CONTATOS --> FAC : lê inst.contato
+UC_PERFIL --> FAC : lê RA, curso, semestre
+UC_ASSIST --> FAC : lê horários, provas,\nnotas e faltas do próprio aluno
 
 note right of UC_ASSIST
-  Sem IA generativa: responde com os dados do
-  próprio estudante, avisos da turma (similaridade
-  pg_trgm), base de conhecimento e trechos dos
-  materiais; cada resposta cita as fontes.
+  Sem IA generativa. Ordem: dados do próprio
+  estudante → avisos da turma → base de
+  conhecimento → trechos dos materiais.
+  Toda resposta traz a fonte e fica em
+  interacao_assistente.
 end note
-note right of UC_GERAR
-  Montado a partir dos trechos publicados
-  pelo professor, com citação do slide.
+note right of UC_EXPORT
+  Só os dados da própria pessoa (consultas sob
+  RLS). Abas "(faculdade)" são cópias do cadastro
+  institucional; correções vão à Secretaria.
 end note
-note right of UC_CONFLITO
-  Restrição reserva_sem_conflito no banco:
-  reserva sobreposta é recusada (HTTP 409).
+note right of UC_SESSAO
+  As horas de estudo por semana
+  alimentam a variante A do modelo de risco.
 end note
+note "O estudante não acessa a reserva de espaços\n(recurso só do professor)." as N1
 @enduml

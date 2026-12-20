@@ -1,0 +1,78 @@
+@startuml
+' Sequência: professor envia material como arquivo; a turma busca e baixa.
+' Fonte: server/app.ts (ordem dos middlewares e limite de 15 MB), server/rotas/professor.ts (POST/GET/DELETE /api/professor/materiais),
+' server/extracao.ts (identificarArquivo, extrairTrechos; unpdf e fflate), server/rotas/estudos.ts (/materiais).
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+autonumber
+title Diagrama de sequência – Envio de material como arquivo (PDF, PowerPoint ou Word)
+
+actor "Professor" as P
+participant "Minhas turmas\n(Professor.tsx)" as FE
+participant "API\n(app.ts + professor.ts)" as API
+participant "extracao.ts\n(unpdf, fflate)" as EX
+database "PostgreSQL\n(inst + public)" as DB
+actor "Estudante" as E
+
+P -> FE : escolhe turma, título e arquivo\n(.pdf, .pptx ou .docx)
+FE -> FE : FileReader.readAsDataURL (base64)
+FE -> API : POST /api/professor/materiais\n{turma_id, titulo, arquivo: {nome, tipo, conteudo}}
+
+group antes de ler o corpo grande (app.ts)
+  API -> API : verificarOrigem (403 se outro site; 415 se não JSON)
+  API -> API : carregarUsuario (401 sem sessão; 403 conta desativada)
+  API -> API : exigirPapel("professor") (403)
+  API -> API : express.json({limit: "15mb"}) só nesta rota\n(413 acima disso)
+end
+API -> API : limite de 10 envios/min; título até 120;\nbase64 válido e até ~10 MB (413)
+API -> DB : comoUsuario: select app.pode_ensinar(turma_id)
+alt não é o docente da turma no cadastro da faculdade
+  API --> FE : 403 "Você só envia materiais para as turmas em que é o professor..."
+else leciona a turma
+  API -> EX : identificarArquivo(nome, mime, bytes)
+  EX -> EX : extensão pdf | pptx | docx (.ppt/.doc antigos: 415)
+  EX -> EX : tipo MIME igual ao da extensão\n(vazio ou octet-stream aceito)
+  EX -> EX : tamanho > 0 e ≤ 10 MB (400/413)
+  EX -> EX : assinatura: %PDF- ou PK\\x03\\x04 +\n[Content_Types].xml + ppt/presentation.xml | word/document.xml
+  alt arquivo inválido
+    EX --> API : erro 415 com mensagem
+    API --> FE : 415 (ex.: "O conteúdo não é de um PDF")
+  else arquivo válido
+    API -> EX : extrairTrechos(tipo, bytes)
+    alt PDF
+      EX -> EX : unpdf extractText: um trecho por página
+    else PowerPoint
+      EX -> EX : fflate unzip + XML: um trecho por slide\n(ordem de exibição; título do slide)
+    else Word
+      EX -> EX : fflate unzip + XML: uma parte por título\n(ou ~1.200 caracteres)
+    end
+    EX -> EX : flashcard por regra (título → primeira frase)
+    EX --> API : trechos (até 300)
+    API -> API : sha256 dos bytes
+    API -> DB : comoUsuario (RLS confere de novo pode_ensinar):\ninsert material (turma, autor, titulo, arquivo_nome, arquivo_tipo, arquivo_tamanho)
+    API -> DB : insert arquivo_material (material_id, conteudo bytea, sha256)
+    API -> DB : insert trecho_material (um por página/slide/parte)
+    API -> DB : insert aviso para a turma\n("Material publicado: <título>", tipo info)
+    note right of DB : gatilho app.auditar registra\nmaterial e aviso em log_auditoria
+    API --> FE : 200 {id, tipo, tamanho, trechos, aviso}
+    FE --> P : "Material enviado" (ou alerta de PDF sem texto)
+  end
+end
+
+== A turma usa o material ==
+E -> API : GET /api/materiais (RLS: turmas visíveis)
+API --> E : materiais com trechos
+E -> API : GET /api/materiais/busca?q=...
+API --> E : trechos com citação (pág./slide/parte)
+E -> API : GET /api/materiais/:id/arquivo
+API -> DB : arquivo_material (RLS: quem vê o material)
+API --> E : o mesmo arquivo (Content-Disposition: attachment;\nCSP sandbox; no-store)
+
+== O professor gerencia os próprios materiais ==
+P -> API : GET /api/professor/materiais | DELETE /api/professor/materiais/:id
+API -> DB : só onde autor_id = app.usuario_atual()
+@enduml

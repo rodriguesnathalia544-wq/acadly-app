@@ -1,6 +1,7 @@
 @startuml
-' Casos de uso (parte 1): acesso, organização acadêmica, comunicação e desempenho.
-' Atores: Estudante e Representante de turma (um Estudante com matricula.representante = true).
+' Casos de uso (parte 1): acesso, organização acadêmica, comunicação e desempenho do Estudante.
+' Fonte: server/auth.ts, server/rotas/organizacao.ts, server/rotas/desempenho.ts, server/rotas/perfil.ts,
+' src/app/Shell.tsx (menu do estudante). Notas, faltas, turmas e calendário são lançados pela faculdade.
 skinparam shadowing false
 skinparam dpi 150
 skinparam defaultFontName Arial
@@ -11,72 +12,78 @@ skinparam usecase {
   BorderColor #4F46E5
   ArrowColor #475569
 }
+skinparam rectangle {
+  BorderColor #475569
+}
 left to right direction
 title Casos de uso (parte 1) – Estudante: acesso, organização e desempenho
 
 actor "Estudante" as EST
-actor "Representante\nde turma" as REP
-REP -|> EST
+actor "Faculdade\n(sistema acadêmico)" as FAC <<sistema externo>>
 
 rectangle "Acadly" {
-  usecase "Cadastrar-se" as UC_CAD
-  usecase "Entrar (login)" as UC_LOGIN
-  usecase "Manter meu perfil" as UC_PERFIL
-  usecase "Entrar na turma\npor código de convite" as UC_TURMA
-usecase "Sair da turma" as UC_SAIR
-  usecase "Consultar painel inicial" as UC_INICIO
+  usecase "Cadastrar-se com\ne-mail institucional" as UC_CAD
+  usecase "Conferir e-mail no\ncadastro da faculdade" as UC_CONF
+  usecase "Entrar (login) / Sair" as UC_LOGIN
+  usecase "Consultar painel inicial\n(aulas do dia, tarefas, alertas)" as UC_INICIO
+  usecase "Consultar minhas turmas\n(matrículas da faculdade)" as UC_TURMAS
   usecase "Gerenciar tarefas" as UC_TAREFAS
-  usecase "Consultar agenda" as UC_AGENDA
-  usecase "Registrar compromisso\npessoal" as UC_COMPROMISSO
+  usecase "Consultar agenda\n(calendário da faculdade +\ncompromissos pessoais)" as UC_AGENDA
+  usecase "Gerenciar compromissos\npessoais" as UC_COMPROMISSO
   usecase "Receber avisos\ne notificações" as UC_ALERTAS
-  usecase "Marcar aviso\ncomo lido" as UC_LIDO
-  usecase "Registrar falta" as UC_FALTA
-  usecase "Registrar nota" as UC_NOTA
+  usecase "Marcar aviso ou\nnotificação como lido" as UC_LIDO
+  usecase "Consultar notas e faltas\n(lançadas pela faculdade)" as UC_NOTAS
   usecase "Consultar dashboard" as UC_DASH
-  usecase "Ver risco de reprovação" as UC_RISCO
+  usecase "Ver risco de reprovação\n(estimativa)" as UC_RISCO
   usecase "Calcular risco\n(modelo preditivo)" as UC_CALC
   usecase "Simular risco\n(“e se eu...”)" as UC_SIMULAR
-  usecase "Publicar aviso\nda turma" as UC_AVISO
-  usecase "Publicar evento\nda turma" as UC_EVENTO
-  usecase "Publicar avaliação\nda turma" as UC_AVAL
-  usecase "Acompanhar leituras\ndo aviso" as UC_LEITURAS
+  usecase "Ver como o modelo\nfoi treinado" as UC_MODELO
 }
 
 EST --> UC_CAD
 EST --> UC_LOGIN
-EST --> UC_PERFIL
-EST --> UC_TURMA
-EST --> UC_SAIR
 EST --> UC_INICIO
+EST --> UC_TURMAS
 EST --> UC_TAREFAS
 EST --> UC_AGENDA
 EST --> UC_ALERTAS
-EST --> UC_FALTA
-EST --> UC_NOTA
+EST --> UC_NOTAS
 EST --> UC_DASH
-EST --> UC_RISCO
 EST --> UC_SIMULAR
 
-REP --> UC_AVISO
-REP --> UC_EVENTO
-REP --> UC_AVAL
-REP --> UC_LEITURAS
-
+UC_CAD .> UC_CONF : <<include>>
 UC_COMPROMISSO .> UC_AGENDA : <<extend>>
 UC_LIDO .> UC_ALERTAS : <<extend>>
-UC_RISCO .> UC_CALC : <<include>>
 UC_DASH .> UC_RISCO : <<include>>
-UC_LEITURAS .> UC_AVISO : <<extend>>
+UC_RISCO .> UC_CALC : <<include>>
+UC_MODELO .> UC_RISCO : <<extend>>
 
-note right of UC_CALC
-  Regressão logística (variante A sem nota;
-  variante B com a nota da P1). A predição
-  só é gravada quando as entradas mudam e
-  o nível "alto" gera uma notificação.
+UC_CONF --> FAC : consulta inst.aluno\n(só leitura)
+UC_TURMAS --> FAC : lê matrículas
+UC_AGENDA --> FAC : lê inst.evento
+UC_NOTAS --> FAC : lê notas e faltas
+UC_CALC --> FAC : lê faltas, reprovações\ne nota da P1
+
+note right of FAC
+  Representa o sistema acadêmico da faculdade
+  (schema inst, dados fictícios). É ele que lança
+  alunos, turmas, matrículas, notas, faltas e o
+  calendário. O Acadly só consulta: não há caso
+  de uso de registro de nota, falta ou matrícula.
 end note
-note right of UC_TURMA
-  Todo cadastro novo é Estudante.
-  Representante é marcado pelo
-  administrador na matrícula.
+note right of UC_CALC
+  Regressão logística v2026.12.2.
+  Variante A (antes da P1): faltas, horas de
+  estudo/semana (Pomodoro), reprovações anteriores.
+  Variante B (depois da P1): faltas, reprovações
+  anteriores e nota da P1. Grava nova predição só
+  quando as entradas mudam; avisa quando o nível
+  passa a alto. É estimativa, não certeza.
+end note
+note right of UC_AGENDA
+  Eventos da faculdade vêm com
+  origem = institucional e editavel = false.
+  Só os compromissos pessoais (evento_pessoal)
+  são criados, alterados e apagados, pelo dono.
 end note
 @enduml

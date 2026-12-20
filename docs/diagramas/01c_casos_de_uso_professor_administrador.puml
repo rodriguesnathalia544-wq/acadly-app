@@ -1,5 +1,7 @@
 @startuml
-' Casos de uso (parte 3): Professor (validado pelo administrador) e Administrador (equipe da plataforma).
+' Casos de uso (parte 3): Professor e Administrador do Acadly.
+' Fonte: server/rotas/professor.ts, server/rotas/organizacao.ts (avisos), server/rotas/recursos.ts (espaços e reservas),
+' server/rotas/admin.ts, server/rotas/perfil.ts, src/app/Shell.tsx, src/app/telas/Admin.tsx.
 skinparam shadowing false
 skinparam dpi 150
 skinparam defaultFontName Arial
@@ -14,59 +16,89 @@ left to right direction
 title Casos de uso (parte 3) – Professor e Administrador
 
 actor "Professor" as PROF
-actor "Administrador" as ADM
+actor "Administrador\ndo Acadly" as ADM
+actor "Faculdade\n(sistema acadêmico)" as FAC <<sistema externo>>
 
 rectangle "Acadly" {
-  usecase "Entrar (login)" as UC_LOGIN
-  usecase "Consultar minhas turmas" as UC_TURMAS
-  usecase "Publicar material\n(com trechos)" as UC_MATERIAL
-  usecase "Publicar avaliação" as UC_AVAL
-  usecase "Publicar aviso" as UC_AVISO
-  usecase "Acompanhar leituras\ndo aviso" as UC_LEITURAS
-  usecase "Ver agregados da turma" as UC_AGREG
-  usecase "Verificar professor\nvalidado da turma" as UC_VALIDADO
+  usecase "Cadastrar-se com e-mail\ninstitucional / Entrar" as UC_ACESSO
+  usecase "Consultar turmas que leciono" as UC_TURMAS
+  usecase "Ver números agregados\nda turma (mínimo 5 estudantes)" as UC_AGREG
+  usecase "Enviar material como arquivo\n(PDF, .pptx ou .docx, até 10 MB)" as UC_ENVIAR
+  usecase "Validar arquivo\n(extensão, tipo, assinatura, tamanho)" as UC_VALIDAR
+  usecase "Extrair texto em trechos\n(página, slide ou parte)" as UC_EXTRAIR
+  usecase "Listar, baixar e apagar\nmeus materiais" as UC_MEUSMAT
+  usecase "Publicar aviso\nnas minhas turmas" as UC_AVISO
+  usecase "Acompanhar leituras\ne apagar meus avisos" as UC_LEITURAS
+  usecase "Consultar agenda, alertas\ne contatos" as UC_COMUM
+  usecase "Consultar espaços, capacidade,\nhorário e ocupação oficial" as UC_ESPACOS
+  usecase "Solicitar reserva de espaço" as UC_RESERVA
+  usecase "Conferir ocupação oficial\ne pedidos já feitos" as UC_CONFLITO
+  usecase "Exportar meus dados (.xlsx)" as UC_EXPORT
+  usecase "Abrir solicitação LGPD" as UC_LGPD
 
-  usecase "Consultar resumo\nda plataforma" as UC_RESUMO
-  usecase "Validar professor" as UC_VALIDAR
-  usecase "Gerenciar usuários\n(ativar/desativar)" as UC_USUARIOS
-  usecase "Atribuir professor\ne representante" as UC_ATRIBUIR
-  usecase "Manter base\nde conhecimento" as UC_BASE
-  usecase "Manter espaços\ne contatos" as UC_ESPACOS
-  usecase "Atender solicitações\nLGPD" as UC_LGPD
+  usecase "Gerenciar contas do Acadly\n(listar, ativar/desativar)" as UC_CONTAS
+  usecase "Excluir conta do Acadly" as UC_EXCLUIR
+  usecase "Atender ou recusar\nsolicitações LGPD" as UC_ATENDER
   usecase "Consultar auditoria" as UC_AUDIT
-  usecase "Consultar modelo ativo" as UC_MODELO
+  usecase "Manter base do assistente" as UC_BASE
 }
 
-PROF --> UC_LOGIN
+PROF --> UC_ACESSO
 PROF --> UC_TURMAS
-PROF --> UC_MATERIAL
-PROF --> UC_AVAL
-PROF --> UC_AVISO
 PROF --> UC_AGREG
+PROF --> UC_ENVIAR
+PROF --> UC_MEUSMAT
+PROF --> UC_AVISO
+PROF --> UC_COMUM
+PROF --> UC_ESPACOS
+PROF --> UC_RESERVA
+PROF --> UC_EXPORT
+PROF --> UC_LGPD
 
-UC_LOGIN <-- ADM
-UC_RESUMO <-- ADM
-UC_VALIDAR <-- ADM
-UC_USUARIOS <-- ADM
-UC_ATRIBUIR <-- ADM
-UC_BASE <-- ADM
-UC_ESPACOS <-- ADM
-UC_LGPD <-- ADM
-UC_AUDIT <-- ADM
-UC_MODELO <-- ADM
-UC_AVISO <-- ADM
+ADM --> UC_CONTAS
+ADM --> UC_EXCLUIR
+ADM --> UC_ATENDER
+ADM --> UC_AUDIT
+ADM --> UC_BASE
+ADM --> UC_EXPORT
+ADM --> UC_LGPD
 
-UC_MATERIAL .> UC_VALIDADO : <<include>>
-UC_AGREG .> UC_VALIDADO : <<include>>
-UC_AVAL .> UC_VALIDADO : <<include>>
+UC_ENVIAR .> UC_VALIDAR : <<include>>
+UC_ENVIAR .> UC_EXTRAIR : <<include>>
 UC_LEITURAS .> UC_AVISO : <<extend>>
+UC_RESERVA .> UC_CONFLITO : <<include>>
+UC_EXCLUIR .> UC_ATENDER : <<extend>>
 
-legend right
-  <b>Regras</b>
-  • Verificar professor validado: política RLS com app.pode_ensinar(turma)
-    (professor_validado = true e responsável pela turma).
-  • Agregados: só números (risco, faltas, médias, dúvidas frequentes)
-    e só em turmas com 5 ou mais estudantes cursando.
-  • O administrador publica avisos institucionais (sem turma).
-endlegend
+UC_TURMAS --> FAC : lê inst.turma.docente_id
+UC_ESPACOS --> FAC : lê inst.espaco e\ninst.reserva_espaco
+FAC <-- UC_RESERVA : pedido analisado pela\ninstituição (fora do Acadly)
+
+note right of UC_RESERVA
+  Grava só a solicitação (solicitacao_reserva).
+  Recusa (409) horário já ocupado na agenda
+  oficial ou já pedido. Pop-up: "Sua solicitação
+  será analisada pela instituição. A confirmação
+  será comunicada pelo e-mail institucional
+  oficial." Sem confirmação nem cancelamento pelo
+  Acadly; a ocupação oficial não muda.
+  Demonstração: não há integração de e-mail.
+end note
+note right of UC_LGPD
+  Professor (e estudante): acesso ou exclusão.
+  Administrador: acesso, correção, exclusão
+  ou portabilidade.
+end note
+note right of UC_CONTAS
+  O administrador não lê registros individuais
+  do banco institucional nem altera dados
+  oficiais. E-mail, papel e vínculo de uma conta
+  não mudam (gatilho app.proteger_usuario).
+  Desativar apaga as sessões abertas; excluir
+  não muda o cadastro da faculdade.
+end note
+note right of UC_AGREG
+  Só turmas em que é o docente no cadastro
+  da faculdade; nunca dados individuais
+  (app.agregados_turma).
+end note
 @enduml
