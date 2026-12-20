@@ -1,6 +1,6 @@
 // Acesso ao PostgreSQL.
 // Local: PGlite (o PostgreSQL compilado para WebAssembly, gravando em server/data/pg).
-// Produção: um PostgreSQL de verdade pela variável DATABASE_URL (ex.: Supabase, Neon).
+// Produção: um PostgreSQL de verdade pela variável DATABASE_URL (ex.: o banco do Render ou o Neon).
 // Toda consulta de usuário roda numa transação com SET LOCAL ROLE acadly_app,
 // para que as políticas de RLS do banco decidam o que cada pessoa vê.
 import { PGlite } from "@electric-sql/pglite";

@@ -7,7 +7,7 @@ import path from "node:path";
 import { PASTA_DADOS, abrirBanco } from "./banco";
 import { migrar } from "./migracoes";
 import { criarAuth } from "./auth";
-import { semear } from "./seed";
+import { CONTAS_DEMO, EMAILS_CADASTRO_TESTE, SENHA_DEMO, semear } from "./seed";
 import { carregarModelo, recalcularTodos } from "./risco";
 
 async function resetar() {
@@ -30,8 +30,8 @@ async function resetar() {
   const n = await recalcularTodos(banco);
   await banco.fechar();
   console.log(`Banco recriado em server/data/pg (${n} matrículas com risco calculado).`);
-  console.log("Contas de demonstração: lucas.silva@example.com, marina.costa@example.com, ricardo.rodrigues@example.com,");
-  console.log("paulo.mendes@example.com e admin@example.com. Senha de todas: acadly2026");
+  console.log(`Contas de demonstração: ${CONTAS_DEMO.map((c) => c.email).join(", ")}. Senha de todas: ${process.env.SENHA_DEMO ? "a definida em SENHA_DEMO" : SENHA_DEMO}`);
+  console.log(`Para testar o cadastro (e-mails da faculdade ainda sem conta): ${EMAILS_CADASTRO_TESTE.join(", ")}`);
 }
 
 resetar().catch((e) => {

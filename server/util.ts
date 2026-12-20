@@ -17,7 +17,7 @@ export function tratarErro(err: any, _req: Request, res: Response, _next: NextFu
   const codigo: string | undefined = err?.code;
   const mapa: Record<string, [number, string]> = {
     "42501": [403, "Você não tem permissão para esta ação."],
-    "23P01": [409, "Esse horário acabou de ser reservado por outra pessoa."],
+    "23P01": [409, "Esse horário já está ocupado."],
     "23505": [409, "Esse registro já existe."],
     "23503": [400, "Referência inválida."],
     "23514": [400, "Algum valor está fora do permitido."],
@@ -32,6 +32,7 @@ export function tratarErro(err: any, _req: Request, res: Response, _next: NextFu
     return res.status(status).json({ erro: detalhe });
   }
   if (err?.type === "entity.parse.failed") return res.status(400).json({ erro: "JSON inválido." });
+  if (err?.type === "entity.too.large") return res.status(413).json({ erro: "O envio passou do tamanho máximo permitido." });
   console.error("[api] erro inesperado:", err);
   return res.status(500).json({ erro: "Erro interno. Tente de novo." });
 }
