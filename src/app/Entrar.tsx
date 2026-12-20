@@ -1,35 +1,39 @@
-// Login e cadastro: só e-mail, nome e senha. Todo cadastro começa como estudante.
+// Login e cadastro com o e-mail institucional. O Acadly confere no cadastro da
+// faculdade se a pessoa é estudante ou professor: o papel e o nome vêm de lá.
 import { useEffect, useState } from "react";
-import { BarChart3, Bell, Eye, EyeOff, GraduationCap, MapPin, Sparkles } from "lucide-react";
+import { BarChart3, Bell, Calendar, Eye, EyeOff, GraduationCap, Sparkles } from "lucide-react";
 import { api } from "@/lib/api";
 import { authClient, mensagemDeLogin } from "@/lib/auth";
 import { Botao, Campo, cx } from "./ui";
 
 type ContaDemo = { email: string; nome: string; descricao: string };
+type Demo = { senha?: string; contas: ContaDemo[]; cadastro_teste?: string[] };
 
 export default function Entrar({ aviso, aoEntrar }: { aviso: string | null; aoEntrar: () => void }) {
   const [modo, setModo] = useState<"entrar" | "cadastrar">("entrar");
-  const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [verSenha, setVerSenha] = useState(false);
   const [erro, setErro] = useState<string | null>(aviso);
   const [enviando, setEnviando] = useState(false);
-  const [demo, setDemo] = useState<{ senha?: string; contas: ContaDemo[] }>({ contas: [] });
+  const [demo, setDemo] = useState<Demo>({ contas: [] });
 
   useEffect(() => {
-    api.get("/demo").then(setDemo).catch(() => {});
+    api.get<Demo>("/demo").then(setDemo).catch(() => {});
   }, []);
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     setErro(null);
-    if (modo === "cadastrar" && nome.trim().length < 2) return setErro("Informe seu nome.");
+    const emailLimpo = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailLimpo)) return setErro("Informe seu e-mail institucional.");
     if (senha.length < 8) return setErro("A senha precisa ter pelo menos 8 caracteres.");
     setEnviando(true);
+    // No cadastro o nome enviado é provisório: o servidor troca pelo nome do cadastro da faculdade.
+    const provisorio = emailLimpo.split("@")[0].length >= 2 ? emailLimpo.split("@")[0] : "Acadly";
     const r = modo === "entrar"
-      ? await authClient.signIn.email({ email: email.trim(), password: senha })
-      : await authClient.signUp.email({ name: nome.trim(), email: email.trim(), password: senha });
+      ? await authClient.signIn.email({ email: emailLimpo, password: senha })
+      : await authClient.signUp.email({ name: provisorio, email: emailLimpo, password: senha });
     setEnviando(false);
     if (r.error) return setErro(mensagemDeLogin(r.error));
     aoEntrar();
@@ -39,6 +43,13 @@ export default function Entrar({ aviso, aoEntrar }: { aviso: string | null; aoEn
     setModo("entrar");
     setEmail(c.email);
     setSenha(demo.senha ?? "");
+    setErro(null);
+  };
+
+  const usarCadastroTeste = (e: string) => {
+    setModo("cadastrar");
+    setEmail(e);
+    setSenha("");
     setErro(null);
   };
 
@@ -54,13 +65,13 @@ export default function Entrar({ aviso, aoEntrar }: { aviso: string | null; aoEn
             <span className="text-2xl font-extrabold tracking-tight">Acadly</span>
           </div>
           <h1 className="mt-5 text-2xl md:text-4xl font-extrabold leading-tight">Seu semestre organizado num só lugar.</h1>
-          <p className="mt-3 text-white/85 text-sm md:text-base">Aulas, prazos, avisos da turma e um painel que estima seu risco de reprovação com um modelo treinado em dados reais.</p>
+          <p className="mt-3 text-white/85 text-sm md:text-base">Aulas, prazos, avisos da turma e um painel que estima o risco de reprovação por disciplina com um modelo treinado em dados reais.</p>
           <ul className="hidden md:grid gap-3 mt-8 text-sm text-white/90">
             {[
-              [BarChart3, "Dashboard com faltas, médias e risco por disciplina"],
-              [Bell, "Avisos publicados uma vez pelo representante, para a turma toda"],
-              [Sparkles, "Assistente que responde com seus dados e os slides dos professores"],
-              [MapPin, "Reserva de salas e laboratórios sem conflito de horário"],
+              [BarChart3, "Notas, faltas e horas lidas do sistema da faculdade"],
+              [Calendar, "Calendário da faculdade e seus compromissos na mesma agenda"],
+              [Bell, "Avisos e materiais publicados pelos professores para a turma"],
+              [Sparkles, "Assistente que responde com seus dados e os materiais, citando a fonte"],
             ].map(([Icone, texto]) => (
               <li key={texto as string} className="flex gap-3 items-center">
                 <span className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center flex-shrink-0"><Icone size={16} /></span>
@@ -84,12 +95,10 @@ export default function Entrar({ aviso, aoEntrar }: { aviso: string | null; aoEn
           </div>
 
           <form onSubmit={enviar} className="space-y-3" noValidate>
-            {modo === "cadastrar" && (
-              <Campo rotulo="Nome" value={nome} onChange={(e) => setNome(e.target.value)} autoComplete="name" required maxLength={100} placeholder="Como você quer ser chamado" />
-            )}
-            <Campo rotulo="E-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required placeholder="voce@exemplo.com" />
+            <Campo rotulo="E-mail institucional" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required
+              placeholder="seu.nome@faculdade.edu.br" />
             <div className="relative">
-              <Campo rotulo="Senha" type={verSenha ? "text" : "password"} value={senha} onChange={(e) => setSenha(e.target.value)}
+              <Campo rotulo={modo === "entrar" ? "Senha" : "Crie uma senha"} type={verSenha ? "text" : "password"} value={senha} onChange={(e) => setSenha(e.target.value)}
                 autoComplete={modo === "entrar" ? "current-password" : "new-password"} required minLength={8} maxLength={72}
                 dica={modo === "cadastrar" ? "Pelo menos 8 caracteres." : undefined} />
               <button type="button" onClick={() => setVerSenha((v) => !v)} aria-label={verSenha ? "Esconder senha" : "Mostrar senha"}
@@ -101,7 +110,8 @@ export default function Entrar({ aviso, aoEntrar }: { aviso: string | null; aoEn
             <Botao type="submit" className="w-full" carregando={enviando}>{modo === "entrar" ? "Entrar" : "Criar minha conta"}</Botao>
             {modo === "cadastrar" && (
               <p className="text-xs text-slate-600 leading-relaxed">
-                Toda conta nova começa como estudante. Se você é professor, peça o perfil de professor em Perfil depois de entrar; o administrador valida.
+                Use o e-mail que a faculdade te deu. O Acadly confere no cadastro da faculdade se você é estudante ou professor;
+                seu nome, RA e curso vêm de lá e não são editados aqui.
               </p>
             )}
           </form>
@@ -118,6 +128,20 @@ export default function Entrar({ aviso, aoEntrar }: { aviso: string | null; aoEn
                   </button>
                 ))}
               </div>
+              {!!demo.cadastro_teste?.length && (
+                <div className="mt-4">
+                  <p className="text-xs font-bold text-slate-700 mb-1">Para testar o cadastro</p>
+                  <p className="text-xs text-slate-600 mb-2">Alunos fictícios da faculdade que ainda não têm conta no Acadly:</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {demo.cadastro_teste.map((e) => (
+                      <button key={e} onClick={() => usarCadastroTeste(e)}
+                        className="text-xs font-semibold bg-white border border-slate-200 hover:border-indigo-300 text-indigo-800 rounded-full px-2.5 py-1">
+                        {e}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
