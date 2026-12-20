@@ -144,3 +144,9 @@
 *.stl                filter=lfs diff=lfs merge=lfs -text
 *.nc                 filter=lfs diff=lfs merge=lfs -text
 *.mat                filter=lfs diff=lfs merge=lfs -text
+
+# ---------------------------------------------------------------------------
+# Exceção: as imagens dos diagramas ficam no Git comum (fora do LFS), para
+# poderem ser atualizadas também pelo site do GitHub. São pequenas (< 1 MB).
+# ---------------------------------------------------------------------------
+docs/diagramas/imagens/*.png -filter -diff -merge -text
