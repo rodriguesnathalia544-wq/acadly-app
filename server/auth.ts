@@ -1,14 +1,55 @@
 // Login e cadastro com e-mail, nome e senha (biblioteca Better Auth).
 // A senha é guardada só como hash (scrypt) e a sessão vai num cookie httpOnly.
+//
+// O cadastro só é aceito para e-mails que existem no cadastro da faculdade
+// (banco institucional representado): o papel vem de lá. Estudante = e-mail de
+// um aluno ativo; professor = e-mail de um docente ativo. O Acadly não tem fluxo
+// próprio de validação de professores. O administrador é da equipe da
+// plataforma e tem a conta preparada antes (sem vínculo acadêmico).
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import type { Banco } from "./banco";
+import type { Banco, Consulta } from "./banco";
 import { PASTA_DADOS } from "./banco";
 
 export type Auth = ReturnType<typeof criarAuth>;
+
+type Vinculo =
+  | { tipo: "preparada"; usuarioId: string; nome: string }
+  | { tipo: "aluno"; id: number; nome: string }
+  | { tipo: "docente"; id: number; nome: string };
+
+/** Procura o vínculo institucional (ou a conta preparada) de um e-mail ainda sem login. */
+export async function localizarVinculo(q: Consulta, email: string): Promise<Vinculo | "ja_tem_conta" | null> {
+  const conta = (await q.query<{ id: string; nome: string; auth_id: string | null }>(
+    "select id, nome, auth_id from usuario where email = $1", [email])).rows[0];
+  if (conta) return conta.auth_id ? "ja_tem_conta" : { tipo: "preparada", usuarioId: conta.id, nome: conta.nome };
+  const aluno = (await q.query<{ id: number; nome: string }>(
+    "select id, nome from inst.aluno where email_institucional = $1 and situacao = 'ativo'", [email])).rows[0];
+  if (aluno) return { tipo: "aluno", id: aluno.id, nome: aluno.nome };
+  const docente = (await q.query<{ id: number; nome: string }>(
+    "select id, nome from inst.docente where email_institucional = $1 and ativo", [email])).rows[0];
+  if (docente) return { tipo: "docente", id: docente.id, nome: docente.nome };
+  return null;
+}
+
+/** Cria (ou completa) a conta do Acadly ligada ao login recém-criado. */
+export async function vincularConta(q: Consulta, email: string, authId: string): Promise<boolean> {
+  const v = await localizarVinculo(q, email);
+  if (!v || v === "ja_tem_conta") return false;
+  if (v.tipo === "preparada") {
+    await q.query("update usuario set auth_id = $2 where id = $1 and auth_id is null", [v.usuarioId, authId]);
+  } else {
+    await q.query(
+      `insert into usuario (email, nome, papel, aluno_id, docente_id, auth_id) values ($1, $2, $3, $4, $5, $6)
+       on conflict do nothing`,
+      [email, v.nome, v.tipo === "aluno" ? "estudante" : "professor", v.tipo === "aluno" ? v.id : null,
+       v.tipo === "docente" ? v.id : null, authId]);
+  }
+  return true;
+}
 
 export function criarAuth(banco: Banco, opcoes: { urlPublica: string; producao: boolean }) {
   return betterAuth({
@@ -24,8 +65,7 @@ export function criarAuth(banco: Banco, opcoes: { urlPublica: string; producao: 
       maxPasswordLength: 72,
       autoSignIn: true,
     },
-    // Cada conta de login ganha um perfil no Acadly (tabela usuario), sempre como estudante.
-    // O perfil de professor é pedido depois e validado pelo administrador.
+    // Cada login ganha uma conta no Acadly (tabela usuario) ligada ao cadastro da faculdade.
     databaseHooks: {
       user: {
         create: {
@@ -34,18 +74,21 @@ export function criarAuth(banco: Banco, opcoes: { urlPublica: string; producao: 
             if (nome.length < 2 || nome.length > 100) {
               throw new APIError("BAD_REQUEST", { message: "Informe seu nome (de 2 a 100 letras)." });
             }
-            const jaExiste = await banco.sistema((q) =>
-              q.query("select 1 from usuario where email = lower($1)", [user.email]));
-            if (jaExiste.rows.length) {
-              throw new APIError("UNPROCESSABLE_ENTITY", { message: "Este e-mail já está cadastrado no Acadly." });
+            const email = String(user.email ?? "").trim().toLowerCase();
+            const vinculo = await banco.sistema((q) => localizarVinculo(q, email));
+            if (vinculo === "ja_tem_conta") {
+              throw new APIError("UNPROCESSABLE_ENTITY", { message: "Este e-mail já tem conta no Acadly. Use a aba Entrar." });
             }
-            return { data: { ...user, name: nome } };
+            if (!vinculo) {
+              throw new APIError("FORBIDDEN", {
+                message: "Use o seu e-mail institucional. Este e-mail não está no cadastro de estudantes e professores da faculdade.",
+              });
+            }
+            // O nome de exibição é o do cadastro da faculdade.
+            return { data: { ...user, email, name: vinculo.nome } };
           },
           after: async (user) => {
-            await banco.sistema((q) => q.query(
-              `insert into usuario (nome, email, papel, auth_id) values ($1, lower($2), 'estudante', $3)
-               on conflict do nothing`,
-              [user.name, user.email, user.id]));
+            await banco.sistema((q) => vincularConta(q, String(user.email).toLowerCase(), user.id));
           },
         },
       },

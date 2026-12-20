@@ -1,6 +1,7 @@
 @startuml
-' Implantação: ambiente local (PGlite) e produção (Node + PostgreSQL gerenciado),
-' mais o treinamento offline do modelo. Fonte: server/index.ts, server/banco.ts, server/auth.ts, package.json.
+' Implantação: ambiente local (Vite + API + PGlite) e produção no Render (web service Node + Render PostgreSQL),
+' mais o treinamento offline do modelo. Fonte: server/index.ts, server/banco.ts, server/auth.ts, server/migracoes.ts,
+' render.yaml, .node-version, package.json.
 skinparam shadowing false
 skinparam dpi 150
 skinparam defaultFontName Arial
@@ -14,10 +15,10 @@ package "Ambiente local (desenvolvimento e apresentação)" {
     node "Navegador" as NavL {
       artifact "SPA React\n(http://127.0.0.1:8443)" as SpaL
     }
-    node "Node.js 20 (npm run dev)" as NodeL {
-      component "Vite :8443\n(repassa /api)" as Vite
-      component "API Express :3001\n(tsx server/index.ts --dev)" as ApiL
-      database "PGlite (PostgreSQL em WebAssembly)\nserver/data/pg\nextensões btree_gist, pg_trgm, unaccent" as Pglite
+    node "Node.js 20 ou 22 (npm run dev)" as NodeL {
+      component "Vite 127.0.0.1:8443\n(repassa /api)" as Vite
+      component "API Express 127.0.0.1:3001\n(tsx server/index.ts --dev)" as ApiL
+      database "PGlite (PostgreSQL em WebAssembly)\nserver/data/pg\nschemas inst + public + app\nextensões btree_gist, pg_trgm, unaccent" as Pglite
       file "server/data/.segredo\n(segredo dos cookies)" as Seg
     }
   }
@@ -27,32 +28,42 @@ package "Ambiente local (desenvolvimento e apresentação)" {
   ApiL ..> Seg : lê
 }
 
-package "Produção" {
+package "Produção (Render, plano free, região virginia; render.yaml)" {
   node "Dispositivo do usuário\n(celular ou computador)" as Disp {
     node "Navegador" as NavP {
       artifact "SPA React\n(dist/)" as SpaP
     }
   }
-  node "Hospedagem Node.js 20\n(plataforma PaaS)" as Host {
-    component "API Express + arquivos dist/\n(npm start, HOST=0.0.0.0, PORT)" as ApiP
-    artifact "Variáveis de ambiente:\nDATABASE_URL, BETTER_AUTH_SECRET,\nURL_PUBLICA, NODE_ENV=production" as Env
+  node "Render Web Service \"acadly\"\n(runtime Node 22, .node-version)" as Host {
+    component "API Express + arquivos dist/\n(npm start, HOST=0.0.0.0, PORT;\nhealth check /api/saude)" as ApiP
+    artifact "Variáveis de ambiente:\nNODE_ENV=production, DATABASE_URL (interna),\nDATABASE_SSL=0, BETTER_AUTH_SECRET (gerado),\nSEMEAR_DEMO=1, RECRIAR_BANCO_DEMO=sim,\nMOSTRAR_CONTAS_DEMO=1, SENHA_DEMO, TZ" as Env
   }
-  database "PostgreSQL gerenciado\n(ex.: Supabase ou Neon)\nRLS + papel acadly_app" as Pg
+  database "Render PostgreSQL \"acadly-db\"\n(ipAllowList vazio: só rede interna)\n\nschema inst: banco institucional representado\nschema public: banco do Acadly\nschema app: funções\nRLS + papel acadly_app" as Pg
   SpaP --> ApiP : HTTPS (mesma origem)\ncookie httpOnly Secure
-  ApiP --> Pg : protocolo PostgreSQL com TLS\n(pool pg, até 10 conexões)
+  ApiP --> Pg : protocolo PostgreSQL pela rede\ninterna do Render (pool pg, até 10 conexões)
   ApiP ..> Env : lê
 }
 
+note bottom of Pg
+  Os dois domínios ficam no mesmo PostgreSQL, separados por
+  schema e por permissões (o Acadly só tem SELECT no inst).
+  A separação por schema permite mover o inst para outro
+  banco depois. Na inicialização, server/migracoes.ts aplica
+  db/001 a 005; se achar migrações de uma versão anterior,
+  para com BancoDesatualizado, a menos que RECRIAR_BANCO_DEMO=sim
+  (apaga e recria o banco de demonstração).
+end note
+
 package "Treinamento offline do modelo" {
   node "Ambiente de ciência de dados\n(Python 3 + Jupyter)" as Jup {
-    artifact "Notebook em ml/\n(regressão logística)" as Nb
-    artifact "Base UCI\nStudent Performance" as Uci
+    artifact "ml/modelo_risco.ipynb\n(regressão logística)" as Nb
+    artifact "Base pública UCI\nStudent Performance\n(991 matrículas, 647 estudantes)" as Uci
   }
-  artifact "src/shared/modeloRisco.ts\n(coeficientes, limiares,\nmétricas, preverRisco)" as Modelo
+  artifact "src/shared/modeloRisco.ts\n(v2026.12.2: coeficientes, limiares,\nmétricas, preverRisco)" as Modelo
   Uci --> Nb : treino e avaliação
   Nb --> Modelo : exporta
 }
 
-Modelo ..> ApiL : importado no build;\nregistrado em modelo_preditivo
-Modelo ..> ApiP : importado no build;\nregistrado em modelo_preditivo
+Modelo ..> ApiL : importado pela API;\nregistrado em modelo_preditivo
+Modelo ..> ApiP : importado pela API;\nregistrado em modelo_preditivo
 @enduml

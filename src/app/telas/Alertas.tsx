@@ -1,5 +1,5 @@
-// Alertas: avisos da turma (publicados uma vez pelo representante ou professor,
-// com contagem de leitura) e notificações do próprio estudante.
+// Alertas: avisos da turma (publicados uma vez pelo professor da turma, com
+// contagem de leitura) e notificações da própria pessoa.
 import { useState } from "react";
 import { AlertCircle, Bell, CheckCheck, Eye, Megaphone, Send, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -18,7 +18,8 @@ const Icone = ({ tipo }: { tipo: string }) =>
 
 export default function Alertas({ eu, aoLer }: { eu: Eu; aoLer: (n: number) => void }) {
   const { dados, erro, carregando, recarregar, setDados } = useDados<{ avisos: Aviso[]; notificacoes: Notificacao[]; nao_lidos: number }>("/alertas");
-  const podePublicar = eu.pode_publicar_em.length > 0 || eu.papel === "administrador";
+  // Só o professor publica, e só nas turmas que leciona no cadastro da faculdade.
+  const podePublicar = eu.papel === "professor" && eu.pode_publicar_em.length > 0;
   const meus = useDados<MeuAviso[]>(podePublicar ? "/avisos/meus" : null);
   const [publicar, setPublicar] = useState(false);
 
@@ -74,7 +75,7 @@ export default function Alertas({ eu, aoLer }: { eu: Eu; aoLer: (n: number) => v
           </div>
         </div>
 
-        <Secao titulo="Avisos da turma e da coordenação">
+        <Secao titulo="Avisos dos professores">
           {dados.avisos.length === 0 ? <Card><Vazio titulo="Nenhum aviso nos últimos 30 dias" icone={Megaphone} /></Card> : (
             <div className="space-y-2">
               {dados.avisos.map((a) => (
@@ -87,7 +88,7 @@ export default function Alertas({ eu, aoLer }: { eu: Eu; aoLer: (n: number) => v
                     </div>
                     <p className="text-sm text-slate-700 mt-0.5 leading-relaxed whitespace-pre-line">{a.mensagem}</p>
                     <p className="text-[11px] text-slate-600 mt-1.5">
-                      {a.sigla ? `Turma de ${a.sigla}` : "Para todos"} · {a.autor ?? "Acadly"}{a.origem ? ` · ${a.origem}` : ""}
+                      Turma de {a.sigla ?? "—"} · {a.autor ? `Prof. ${a.autor}` : "Autor removido"}{a.origem && a.origem !== "Professor" ? ` · ${a.origem}` : ""}
                     </p>
                   </div>
                 </button>
@@ -144,12 +145,11 @@ export default function Alertas({ eu, aoLer }: { eu: Eu; aoLer: (n: number) => v
   );
 }
 
-export function PublicarAviso({ aberto, aoFechar, eu, aoPublicar }: { aberto: boolean; aoFechar: () => void; eu: Eu; aoPublicar: () => void }) {
-  const opcoes = [
-    ...(eu.papel === "administrador" ? [{ valor: "", texto: "Todos os estudantes (aviso institucional)" }] : []),
-    ...eu.pode_publicar_em.map((t) => ({ valor: t.id, texto: `Turma ${t.codigo} · ${t.disciplina}` })),
-  ];
-  const [turma, setTurma] = useState(String(opcoes[0]?.valor ?? ""));
+export function PublicarAviso({ aberto, aoFechar, eu, aoPublicar, turmaInicial }: {
+  aberto: boolean; aoFechar: () => void; eu: Eu; aoPublicar: () => void; turmaInicial?: number;
+}) {
+  const opcoes = eu.pode_publicar_em.map((t) => ({ valor: t.id, texto: `Turma ${t.codigo} · ${t.disciplina}` }));
+  const [turma, setTurma] = useState(String(turmaInicial ?? opcoes[0]?.valor ?? ""));
   const [titulo, setTitulo] = useState("");
   const [mensagem, setMensagem] = useState("");
   const [tipo, setTipo] = useState("aviso");
@@ -159,7 +159,7 @@ export function PublicarAviso({ aberto, aoFechar, eu, aoPublicar }: { aberto: bo
     e.preventDefault();
     setSalvando(true);
     try {
-      await api.post("/avisos", { turma_id: turma ? Number(turma) : null, titulo, mensagem, tipo });
+      await api.post("/avisos", { turma_id: Number(turma), titulo, mensagem, tipo });
       toast.success("Aviso publicado. A turma recebe no Acadly e você acompanha quem leu.");
       setTitulo(""); setMensagem("");
       aoPublicar();

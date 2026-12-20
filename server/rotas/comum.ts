@@ -10,9 +10,10 @@ export type UsuarioSessao = {
   nome: string;
   email: string;
   papel: Papel;
-  professor_validado: boolean;
   ativo: boolean;
   auth_id: string | null;
+  aluno_id: number | null;
+  docente_id: number | null;
 };
 
 declare global {
@@ -60,14 +61,14 @@ export const achou = <T>(linha: T, mensagem = "Registro não encontrado."): NonN
   return linha as NonNullable<T>;
 };
 
-/** Limite simples de chamadas por usuário, em memória (ex.: assistente). */
-export function limitePorUsuario(maximo: number, janelaMs: number): RequestHandler {
+/** Limite simples de chamadas por usuário, em memória (ex.: assistente, upload). */
+export function limitePorUsuario(maximo: number, janelaMs: number, mensagem = "Muitas tentativas seguidas. Espere um minuto e tente de novo."): RequestHandler {
   const chamadas = new Map<string, number[]>();
   return (req, _res, next) => {
     const chave = req.usuario?.id ?? req.ip ?? "anonimo";
     const agora = Date.now();
     const recentes = (chamadas.get(chave) ?? []).filter((t) => agora - t < janelaMs);
-    if (recentes.length >= maximo) falha(429, "Muitas perguntas seguidas. Espere um minuto e tente de novo.");
+    if (recentes.length >= maximo) falha(429, mensagem);
     recentes.push(agora);
     chamadas.set(chave, recentes);
     next();

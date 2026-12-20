@@ -1,47 +1,14 @@
-// Minhas turmas: horários, professor e entrada numa turma pelo código de convite.
-import { useState } from "react";
-import { ClipboardList, Copy, KeyRound, Users } from "lucide-react";
-import { toast } from "sonner";
-import { api, mensagemDeErro, type Eu, type Turma } from "@/lib/api";
+// Minhas turmas: as matrículas do período como estão no cadastro da faculdade
+// (disciplina, professor, horários e limite de faltas). Só consulta: entrar,
+// sair ou trocar de turma é com a Secretaria Acadêmica.
+import { Landmark, Users } from "lucide-react";
+import type { Eu, Turma } from "@/lib/api";
 import { DIAS_SEMANA } from "@/lib/formato";
 import { useDados } from "@/lib/usarDados";
-import { MarcarAvaliacao } from "./Professor";
-import { Botao, Campo, Card, Carregando, ErroCaixa, Selo, Vazio } from "../ui";
+import { Card, Carregando, ErroCaixa, Selo, Vazio } from "../ui";
 
-export default function Turmas({ eu, aoMudar }: { eu: Eu; aoMudar: () => void }) {
+export default function Turmas({ eu }: { eu: Eu }) {
   const { dados, erro, carregando, recarregar } = useDados<Turma[]>("/turmas");
-  const [codigo, setCodigo] = useState("");
-  const [entrando, setEntrando] = useState(false);
-  const [avaliacao, setAvaliacao] = useState(false);
-  const comoRepresentante = (dados ?? []).filter((t) => t.representante);
-
-  const entrar = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setEntrando(true);
-    try {
-      await api.post("/turmas/entrar", { codigo });
-      toast.success("Pronto! Você entrou na turma.");
-      setCodigo("");
-      recarregar();
-      aoMudar();
-    } catch (err) {
-      toast.error(mensagemDeErro(err));
-    } finally {
-      setEntrando(false);
-    }
-  };
-  const copiar = (c: string) => navigator.clipboard?.writeText(c).then(() => toast.success("Código copiado."), () => {});
-  const sair = async (t: Turma) => {
-    if (!window.confirm(`Sair de ${t.disciplina}? As faltas que você registrou nessa turma serão apagadas.`)) return;
-    try {
-      await api.del(`/turmas/${t.id}/matricula`);
-      toast.success("Você saiu da turma.");
-      recarregar();
-      aoMudar();
-    } catch (err) {
-      toast.error(mensagemDeErro(err));
-    }
-  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,340px)] gap-5 items-start">
@@ -49,8 +16,8 @@ export default function Turmas({ eu, aoMudar }: { eu: Eu; aoMudar: () => void })
         {carregando && !dados && <Carregando />}
         {erro && <ErroCaixa erro={erro} tentar={recarregar} />}
         {dados?.length === 0 && (
-          <Card><Vazio titulo="Você ainda não está em nenhuma turma" icone={Users}
-            texto="Peça o código da turma ao representante ou ao professor e digite ao lado." /></Card>
+          <Card><Vazio titulo="Nenhuma matrícula neste período" icone={Users}
+            texto="Não encontramos turmas suas no cadastro da faculdade. Se isso estiver errado, procure a Secretaria Acadêmica." /></Card>
         )}
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
           {dados?.map((t) => (
@@ -58,50 +25,30 @@ export default function Turmas({ eu, aoMudar }: { eu: Eu; aoMudar: () => void })
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-bold text-slate-800 text-sm">{t.disciplina}</p>
-                  <p className="text-xs text-slate-600">Turma {t.codigo} · {t.professor ? `Prof. ${t.professor}` : "sem professor no Acadly"}</p>
+                  <p className="text-xs text-slate-600">Turma {t.codigo} · {t.professor ? `Prof. ${t.professor}` : "professor a definir"}</p>
                 </div>
-                {t.representante && <Selo cor="violeta">Representante</Selo>}
+                <Selo cor="indigo">{t.sigla}</Selo>
               </div>
               <ul className="mt-2 space-y-0.5 text-xs text-slate-700">
                 {t.horarios.map((h, i) => <li key={i}>{DIAS_SEMANA[h.dia]} · {h.inicio}–{h.fim} · Sala {h.sala}</li>)}
               </ul>
               <p className="text-xs text-slate-600 mt-2">Limite de faltas: {t.limite_faltas} de {t.total_aulas} aulas (75% de presença)</p>
-              {t.codigo_convite && (
-                <button onClick={() => copiar(t.codigo_convite!)} className="mt-3 w-full flex items-center justify-between bg-violet-50 border border-violet-200 rounded-xl px-3 py-2 text-left">
-                  <span className="text-xs text-violet-900">Código para a turma entrar: <b className="tracking-widest">{t.codigo_convite}</b></span>
-                  <Copy size={14} className="text-violet-700" />
-                </button>
-              )}
-              {eu.papel === "estudante" && (
-                <button onClick={() => sair(t)} className="mt-3 text-xs font-semibold text-rose-700 hover:underline">Sair da turma</button>
-              )}
+              <p className="text-xs text-slate-600 mt-1">{t.materiais} materiais · {t.avisos} avisos do professor</p>
             </Card>
           ))}
         </div>
       </div>
       <Card className="p-4">
-        <div className="flex items-center gap-2 mb-3">
-          <div className="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center"><KeyRound size={17} className="text-indigo-700" /></div>
-          <div>
-            <p className="font-bold text-slate-800 text-sm">Entrar em uma turma</p>
-            <p className="text-xs text-slate-600">Use o código de 6 letras da turma.</p>
-          </div>
+        <div className="flex items-center gap-2 mb-2">
+          <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center"><Landmark size={17} className="text-slate-700" /></div>
+          <p className="font-bold text-slate-800 text-sm">De onde vêm estas turmas</p>
         </div>
-        {eu.papel === "estudante" ? (
-          <form onSubmit={entrar} className="space-y-3">
-            <Campo rotulo="Código da turma" value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} required maxLength={12} placeholder="Ex.: A84F1B" autoCapitalize="characters" />
-            <Botao type="submit" className="w-full" carregando={entrando}>Entrar na turma</Botao>
-          </form>
-        ) : <p className="text-sm text-slate-700">Só estudantes entram em turmas pelo código.</p>}
-        {comoRepresentante.length > 0 && (
-          <div className="mt-4 pt-4 border-t border-slate-100">
-            <p className="text-sm font-bold text-slate-800">Você é representante</p>
-            <p className="text-xs text-slate-600 mt-0.5 mb-2">Marque as provas e entregas da turma: elas entram na agenda de todos e cada estudante registra a própria nota.</p>
-            <Botao variante="secundario" tamanho="sm" onClick={() => setAvaliacao(true)}><ClipboardList size={13} /> Marcar avaliação</Botao>
-          </div>
-        )}
+        <p className="text-xs text-slate-700 leading-relaxed">
+          {eu.papel === "estudante"
+            ? "As turmas são as suas matrículas no sistema acadêmico da faculdade. O Acadly só consulta esses dados: para trancar, incluir ou trocar uma disciplina, fale com a Secretaria Acadêmica."
+            : "As turmas são as que você leciona no cadastro da faculdade."}
+        </p>
       </Card>
-      <MarcarAvaliacao key={comoRepresentante.map((t) => t.id).join()} aberta={avaliacao} aoFechar={() => setAvaliacao(false)} turmas={comoRepresentante} aoSalvar={recarregar} />
     </div>
   );
 }

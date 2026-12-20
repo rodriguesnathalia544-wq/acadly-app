@@ -29,38 +29,43 @@ const Admin = lazy(() => import("./telas/Admin"));
 export type ItemMenu = { rota: string; rotulo: string; descricao: string; icone: React.ElementType; cor: string };
 
 // Telas de cada papel. "cor" é o gradiente do cabeçalho daquela tela.
+// Reserva de espaços é só do professor; o administrador tem só Administração e Perfil.
 export function menuDo(eu: Eu): ItemMenu[] {
-  const comuns: ItemMenu[] = [
-    { rota: "/agenda", rotulo: "Agenda", descricao: "Provas, entregas e eventos", icone: Calendar, cor: "from-slate-700 to-slate-600" },
-    { rota: "/alertas", rotulo: "Alertas", descricao: "Avisos da turma e notificações", icone: Bell, cor: "from-rose-700 to-rose-600" },
-    { rota: "/reservas", rotulo: "Reserva de espaços", descricao: "Salas e laboratórios", icone: MapPin, cor: "from-blue-700 to-blue-600" },
-    { rota: "/contatos", rotulo: "Guia de contatos", descricao: "Secretaria, coordenação e mais", icone: Phone, cor: "from-orange-800 to-orange-700" },
-    { rota: "/perfil", rotulo: "Perfil e privacidade", descricao: "Seus dados e a LGPD", icone: User, cor: "from-slate-700 to-slate-600" },
-  ];
+  const agenda: ItemMenu = { rota: "/agenda", rotulo: "Agenda", descricao: "Calendário da faculdade e seus compromissos", icone: Calendar, cor: "from-slate-700 to-slate-600" };
+  const alertas: ItemMenu = { rota: "/alertas", rotulo: "Alertas", descricao: "Avisos da turma e notificações", icone: Bell, cor: "from-rose-700 to-rose-600" };
+  const contatos: ItemMenu = { rota: "/contatos", rotulo: "Guia de contatos", descricao: "Secretaria, coordenação e mais", icone: Phone, cor: "from-orange-800 to-orange-700" };
+  const perfil: ItemMenu = { rota: "/perfil", rotulo: "Perfil e privacidade", descricao: "Seus dados e a LGPD", icone: User, cor: "from-slate-700 to-slate-600" };
   if (eu.papel === "professor") {
-    return [{ rota: "/", rotulo: "Minhas turmas", descricao: "Materiais, avaliações e dados da turma", icone: School, cor: "from-teal-800 to-teal-700" }, ...comuns];
+    return [
+      { rota: "/", rotulo: "Minhas turmas", descricao: "Materiais, avisos e números da turma", icone: School, cor: "from-teal-800 to-teal-700" },
+      agenda, alertas,
+      { rota: "/reservas", rotulo: "Reserva de espaços", descricao: "Pedir sala ou laboratório à instituição", icone: MapPin, cor: "from-blue-700 to-blue-600" },
+      contatos, perfil,
+    ];
   }
   if (eu.papel === "administrador") {
-    return [{ rota: "/", rotulo: "Administração", descricao: "Professores, turmas, base e LGPD", icone: Shield, cor: "from-slate-800 to-slate-600" },
-      ...comuns.filter((c) => c.rota !== "/reservas")];
+    return [
+      { rota: "/", rotulo: "Administração", descricao: "Contas, LGPD, auditoria e base do assistente", icone: Shield, cor: "from-slate-800 to-slate-600" },
+      perfil,
+    ];
   }
   return [
     { rota: "/", rotulo: "Início", descricao: "Seu dia na faculdade", icone: Home, cor: "from-indigo-700 to-indigo-600" },
     { rota: "/dashboard", rotulo: "Meu Dashboard", descricao: "Faltas, notas, risco e resumos", icone: BarChart3, cor: "from-indigo-900 to-violet-700" },
     { rota: "/tarefas", rotulo: "Tarefas e Pomodoro", descricao: "Prazos e sessões de foco", icone: CheckSquare, cor: "from-indigo-700 to-indigo-600" },
-    comuns[0], comuns[1],
+    agenda, alertas,
     { rota: "/assistente", rotulo: "Assistente", descricao: "Pergunte sobre aulas, provas e matérias", icone: MessageSquare, cor: "from-violet-700 to-violet-600" },
-    { rota: "/horas", rotulo: "Horas complementares", descricao: "Seu progresso até a colação", icone: GraduationCap, cor: "from-emerald-800 to-emerald-700" },
-    comuns[2],
-    { rota: "/turmas", rotulo: "Minhas turmas", descricao: "Entrar com o código da turma", icone: Users, cor: "from-indigo-700 to-indigo-600" },
-    comuns[3], comuns[4],
+    { rota: "/horas", rotulo: "Horas complementares", descricao: "Homologadas pela faculdade", icone: GraduationCap, cor: "from-emerald-800 to-emerald-700" },
+    { rota: "/turmas", rotulo: "Minhas turmas", descricao: "Matrículas registradas pela faculdade", icone: Users, cor: "from-indigo-700 to-indigo-600" },
+    contatos, perfil,
   ];
 }
 
 // Abas da barra inferior no celular (o resto fica em "Mais").
 function abasDo(eu: Eu, menu: ItemMenu[]) {
   const pegar = (...rotas: string[]) => rotas.map((r) => menu.find((m) => m.rota === r)!).filter(Boolean);
-  const curtas: Record<string, string> = { "/": eu.papel === "estudante" ? "Início" : eu.papel === "professor" ? "Turmas" : "Admin", "/tarefas": "Tarefas" };
+  const curtas: Record<string, string> = { "/": eu.papel === "estudante" ? "Início" : eu.papel === "professor" ? "Turmas" : "Admin", "/tarefas": "Tarefas", "/perfil": "Perfil" };
+  if (eu.papel === "administrador") return pegar("/", "/perfil").map((m) => ({ ...m, rotulo: curtas[m.rota] ?? m.rotulo }));
   const lista = eu.papel === "estudante" ? pegar("/", "/tarefas", "/agenda", "/alertas") : pegar("/", "/agenda", "/alertas");
   return [...lista.map((m) => ({ ...m, rotulo: curtas[m.rota] ?? m.rotulo })),
     { rota: "/mais", rotulo: "Mais", descricao: "", icone: LayoutGrid, cor: "from-slate-700 to-slate-600" }];
@@ -155,8 +160,7 @@ export default function Shell({ eu, recarregarEu, sair }: { eu: Eu; recarregarEu
                   <Route path="/dashboard" element={<Dashboard eu={eu} />} />
                   <Route path="/assistente" element={<Assistente eu={eu} />} />
                   <Route path="/horas" element={<Horas />} />
-                  <Route path="/turmas" element={<Turmas eu={eu} aoMudar={recarregarEu} />} />
-                  <Route path="/reservas" element={<Reservas />} />
+                  <Route path="/turmas" element={<Turmas eu={eu} />} />
                 </>
               )}
               {eu.papel === "professor" && (
@@ -166,11 +170,15 @@ export default function Shell({ eu, recarregarEu, sair }: { eu: Eu; recarregarEu
                 </>
               )}
               {eu.papel === "administrador" && <Route path="/" element={<Admin eu={eu} />} />}
-              <Route path="/agenda" element={<Agenda eu={eu} />} />
-              <Route path="/alertas" element={<Alertas eu={eu} aoLer={setNaoLidos} />} />
-              <Route path="/contatos" element={<Contatos />} />
-              <Route path="/perfil" element={<Perfil eu={eu} recarregar={recarregarEu} sair={sair} />} />
-              <Route path="/mais" element={<Mais eu={eu} menu={menu} sair={sair} />} />
+              {eu.papel !== "administrador" && (
+                <>
+                  <Route path="/agenda" element={<Agenda eu={eu} />} />
+                  <Route path="/alertas" element={<Alertas eu={eu} aoLer={setNaoLidos} />} />
+                  <Route path="/contatos" element={<Contatos />} />
+                  <Route path="/mais" element={<Mais eu={eu} menu={menu} sair={sair} />} />
+                </>
+              )}
+              <Route path="/perfil" element={<Perfil eu={eu} sair={sair} />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             </Suspense>
@@ -203,7 +211,7 @@ export default function Shell({ eu, recarregarEu, sair }: { eu: Eu; recarregarEu
 }
 
 export function rotuloPapel(eu: Eu) {
-  if (eu.papel === "administrador") return "Administrador da plataforma";
-  if (eu.papel === "professor") return eu.professor_validado ? "Professor" : "Professor · aguardando validação";
-  return eu.representante ? "Estudante · representante de turma" : `Estudante${eu.curso ? ` · ${eu.curso}` : ""}`;
+  if (eu.papel === "administrador") return "Administrador do Acadly";
+  if (eu.papel === "professor") return "Professor";
+  return `Estudante${eu.curso ? ` · ${eu.curso}` : ""}`;
 }

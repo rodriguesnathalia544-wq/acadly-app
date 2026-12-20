@@ -58,3 +58,5 @@ const r = preverRisco({ faltas: 6, horasEstudoSemana: 3.2, reprovacoesAnteriores
 ```
 
 Sem `notaP1` (ou com `null`), a função usa a variante A. Entradas que não são números finitos geram `RangeError`. O objeto `MODELO` é JSON puro e pode ser gravado numa coluna `jsonb` para registrar qual versão do modelo gerou cada previsão.
+
+No Acadly, as entradas vêm da view `vw_variaveis_modelo`: faltas, reprovações anteriores e a nota da P1 são lidas do banco institucional (dados lançados pela faculdade, só leitura para o app) e as horas de estudo vêm das sessões do Pomodoro. O modelo foi treinado e avaliado só com os dados públicos do UCI; nesta versão ele foi validado (paridade e métricas por grupo) e documentado em `RELATORIO.md`. A base fictícia da faculdade serve apenas para a demonstração.

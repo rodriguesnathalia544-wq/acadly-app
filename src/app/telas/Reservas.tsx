@@ -1,59 +1,60 @@
-// Reserva de espaços em horários de 2 h. O banco recusa dois agendamentos no
-// mesmo horário; quando isso acontece a grade é recarregada na hora (CT020).
+// Reserva de espaços (só professores). O Acadly mostra a capacidade, o horário
+// de funcionamento e a ocupação oficial de cada espaço (vindos da faculdade) e
+// registra um PEDIDO de reserva. Quem decide é a instituição, que responde pelo
+// e-mail institucional oficial. Nada aqui confirma, cancela ou muda a agenda
+// oficial dos espaços.
 import { useState } from "react";
-import { CalendarX, CheckCircle, MapPin, Users } from "lucide-react";
+import { Clock, Info, MailCheck, MapPin, Send, Users } from "lucide-react";
 import { toast } from "sonner";
 import { api, ErroApi, mensagemDeErro } from "@/lib/api";
 import { dataHora, hojeISO, horaMin } from "@/lib/formato";
 import { useDados } from "@/lib/usarDados";
-import { Botao, Card, Carregando, cx, ErroCaixa, Secao, Vazio } from "../ui";
+import { AreaTexto, Botao, Card, Carregando, cx, ErroCaixa, Janela, Secao, Selo, Vazio } from "../ui";
 
-type Horario = { inicio: string; fim: string; estado: "livre" | "ocupado" | "minha" | "passado" };
-type Espaco = { id: number; nome: string; tipo: string; capacidade: number; bloco: string | null; livres: number; horarios: Horario[] };
-type MinhaReserva = { id: number; espaco: string; bloco: string | null; inicio: string; fim: string };
+type Horario = { inicio: string; fim: string; estado: "livre" | "ocupado" | "solicitado" | "passado" };
+type Espaco = { id: number; nome: string; tipo: string; capacidade: number; bloco: string | null; abre: string; fecha: string; livres: number; horarios: Horario[] };
+type Pedido = { id: number; espaco: string; bloco: string | null; inicio: string; fim: string; motivo: string | null; criada_em: string };
 
-const TIPOS: Record<string, string> = { laboratorio: "Laboratório", sala_estudo: "Sala de estudos", sala_reuniao: "Sala de reuniões" };
+const TIPOS: Record<string, string> = { laboratorio: "Laboratório", sala_estudo: "Sala de estudos", sala_reuniao: "Sala de reuniões", auditorio: "Auditório" };
 const estiloHorario = {
   livre: "bg-white text-slate-800 border-slate-300 hover:border-blue-500",
   ocupado: "bg-slate-100 text-slate-500 border-slate-200 line-through cursor-not-allowed",
-  minha: "bg-emerald-100 text-emerald-900 border-emerald-300 cursor-default",
+  solicitado: "bg-amber-50 text-amber-900 border-amber-300 cursor-default",
   passado: "bg-slate-50 text-slate-400 border-slate-100 cursor-not-allowed",
 };
+const TEXTO_PADRAO = "Sua solicitação será analisada pela instituição. A confirmação será comunicada pelo e-mail institucional oficial.";
 
 export default function Reservas() {
   const [dia, setDia] = useState(hojeISO());
   const grade = useDados<{ dia: string; espacos: Espaco[] }>(`/espacos?dia=${dia}`);
-  const minhas = useDados<MinhaReserva[]>("/reservas");
+  const pedidos = useDados<Pedido[]>("/reservas");
   const [aberto, setAberto] = useState<number | null>(null);
   const [escolhido, setEscolhido] = useState<string | null>(null);
+  const [formulario, setFormulario] = useState<Espaco | null>(null);
+  const [motivo, setMotivo] = useState("");
   const [enviando, setEnviando] = useState(false);
+  const [confirmacao, setConfirmacao] = useState<string | null>(null);
 
-  const reservar = async (espaco: Espaco) => {
-    if (!escolhido) return;
+  const solicitar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formulario || !escolhido) return;
     setEnviando(true);
     try {
-      await api.post("/reservas", { espaco_id: espaco.id, dia, hora: escolhido });
-      toast.success(`Reserva confirmada: ${espaco.nome}, ${escolhido}.`);
+      const r = await api.post<{ mensagem: string }>("/reservas", { espaco_id: formulario.id, dia, hora: escolhido, motivo: motivo || null });
+      setFormulario(null);
       setEscolhido(null);
-      setAberto(null);
-    } catch (e) {
-      toast.error(mensagemDeErro(e));
-      if (e instanceof ErroApi && e.status === 409) setEscolhido(null);
+      setMotivo("");
+      setConfirmacao(r.mensagem || TEXTO_PADRAO);
+    } catch (err) {
+      toast.error(mensagemDeErro(err));
+      if (err instanceof ErroApi && err.status === 409) {
+        setFormulario(null);
+        setEscolhido(null);
+      }
     } finally {
       setEnviando(false);
       grade.recarregar();
-      minhas.recarregar();
-    }
-  };
-  const cancelar = async (r: MinhaReserva) => {
-    if (!window.confirm(`Cancelar a reserva de ${r.espaco}?`)) return;
-    try {
-      await api.del(`/reservas/${r.id}`);
-      toast.success("Reserva cancelada. O horário voltou a ficar livre.");
-      grade.recarregar();
-      minhas.recarregar();
-    } catch (e) {
-      toast.error(mensagemDeErro(e));
+      pedidos.recarregar();
     }
   };
 
@@ -64,8 +65,13 @@ export default function Reservas() {
   });
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,340px)] gap-5 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(0,360px)] gap-5 items-start">
       <div className="space-y-3">
+        <div className="flex gap-2 bg-blue-50 border border-blue-200 rounded-2xl p-3 text-xs text-blue-950">
+          <Info size={16} className="flex-shrink-0 mt-0.5 text-blue-700" />
+          <p>Escolha o espaço e o horário e envie o pedido. A ocupação mostrada vem da agenda oficial da faculdade. O pedido não reserva o espaço:
+            quem confirma é a instituição, pelo e-mail institucional oficial.</p>
+        </div>
         <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
           {dias.map((d) => (
             <button key={d.iso} onClick={() => { setDia(d.iso); setEscolhido(null); }}
@@ -86,10 +92,13 @@ export default function Reservas() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-sm text-slate-800">{e.nome}</p>
-                  <p className="text-slate-600 text-xs flex items-center gap-1"><Users size={11} /> {e.capacidade} pessoas · {TIPOS[e.tipo] ?? e.tipo}{e.bloco ? ` · Bloco ${e.bloco}` : ""}</p>
+                  <p className="text-slate-600 text-xs flex items-center gap-1 flex-wrap">
+                    <Users size={11} /> {e.capacidade} pessoas · {TIPOS[e.tipo] ?? e.tipo}{e.bloco ? ` · Bloco ${e.bloco}` : ""}
+                    <span className="inline-flex items-center gap-0.5"> · <Clock size={11} /> {e.abre}–{e.fecha}</span>
+                  </p>
                 </div>
                 <span className={cx("text-[11px] px-2 py-1 rounded-full font-bold flex-shrink-0", e.livres ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800")}>
-                  {e.livres ? `${e.livres} livre${e.livres > 1 ? "s" : ""}` : "lotado"}
+                  {e.livres ? `${e.livres} livre${e.livres > 1 ? "s" : ""}` : "sem horário"}
                 </span>
               </button>
               {expandido && (
@@ -98,18 +107,19 @@ export default function Reservas() {
                   <div className="flex flex-wrap gap-2">
                     {e.horarios.map((h) => (
                       <button key={h.inicio} disabled={h.estado !== "livre"} onClick={() => setEscolhido(h.inicio)}
-                        title={h.estado === "minha" ? "Sua reserva" : h.estado === "ocupado" ? "Já reservado" : h.estado === "passado" ? "Horário já passou" : undefined}
+                        title={h.estado === "solicitado" ? "Você já pediu este horário" : h.estado === "ocupado" ? "Ocupado na agenda da faculdade" : h.estado === "passado" ? "Horário já passou" : undefined}
                         className={cx("text-xs px-3 py-1.5 rounded-full border font-semibold transition-colors",
                           escolhido === h.inicio ? "bg-blue-600 text-white border-blue-600" : estiloHorario[h.estado])}>
-                        {h.inicio}{h.estado === "minha" ? " ✓" : ""}
+                        {h.inicio}{h.estado === "solicitado" ? " · pedido" : ""}
                       </button>
                     ))}
                   </div>
-                  <div className="flex flex-wrap gap-3 mt-2 text-[11px] text-slate-600">
-                    <span>✓ = sua reserva</span><span className="line-through">riscado</span><span>= reservado por outra pessoa</span>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-[11px] text-slate-600">
+                    <span><span className="line-through">riscado</span> = ocupado na agenda da faculdade</span>
+                    <span>"pedido" = você já enviou uma solicitação</span>
                   </div>
-                  <Botao className="mt-3 w-full" disabled={!escolhido} carregando={enviando} onClick={() => reservar(e)}>
-                    {escolhido ? `Confirmar reserva · ${escolhido}` : "Selecione um horário"}
+                  <Botao className="mt-3 w-full" disabled={!escolhido} onClick={() => setFormulario(e)}>
+                    <Send size={14} /> {escolhido ? `Solicitar ${escolhido}` : "Selecione um horário"}
                   </Botao>
                 </div>
               )}
@@ -118,21 +128,48 @@ export default function Reservas() {
         })}
       </div>
 
-      <Secao titulo="Minhas reservas">
+      <Secao titulo="Minhas solicitações">
         <Card className="divide-y divide-slate-100">
-          {minhas.dados?.length === 0 && <Vazio titulo="Nenhuma reserva marcada" icone={CalendarX} texto="Você pode ter até 3 reservas futuras." />}
-          {minhas.dados?.map((r) => (
-            <div key={r.id} className="p-3 flex items-center gap-3">
-              <CheckCircle size={18} className="text-emerald-600 flex-shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-slate-800">{r.espaco}</p>
-                <p className="text-xs text-slate-600">{dataHora(r.inicio)} – {horaMin(r.fim)}</p>
+          {pedidos.dados?.length === 0 && <Vazio titulo="Nenhuma solicitação" icone={MailCheck} texto="Os pedidos que você enviar aparecem aqui." />}
+          {pedidos.dados?.map((p) => (
+            <div key={p.id} className="p-3">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-sm font-semibold text-slate-800">{p.espaco}</p>
+                <Selo cor="ambar">Enviada à instituição</Selo>
               </div>
-              <Botao tamanho="sm" variante="secundario" onClick={() => cancelar(r)}>Cancelar</Botao>
+              <p className="text-xs text-slate-600 mt-0.5">{dataHora(p.inicio)} – {horaMin(p.fim)}{p.motivo ? ` · ${p.motivo}` : ""}</p>
             </div>
           ))}
         </Card>
+        <p className="text-xs text-slate-600 mt-2 leading-relaxed">
+          O Acadly não confirma nem cancela reservas. A resposta chega pelo e-mail institucional oficial; para desistir de um pedido, fale com a instituição.
+          Nesta versão de demonstração não há envio de e-mail: o pedido fica registrado no Acadly.
+        </p>
       </Secao>
+
+      <Janela aberta={formulario !== null} aoFechar={() => setFormulario(null)} titulo="Solicitar reserva">
+        {formulario && (
+          <form onSubmit={solicitar} className="space-y-3">
+            <div className="text-sm text-slate-700">
+              <p className="font-semibold text-slate-800">{formulario.nome}</p>
+              <p className="text-xs text-slate-600">{dia.split("-").reverse().join("/")} · {escolhido} (2 h) · até {formulario.capacidade} pessoas</p>
+            </div>
+            <AreaTexto rotulo="Motivo (opcional)" value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={200}
+              placeholder="Ex.: aula prática de testes automatizados" />
+            <Botao type="submit" className="w-full" carregando={enviando}><Send size={14} /> Enviar solicitação</Botao>
+          </form>
+        )}
+      </Janela>
+
+      <Janela aberta={confirmacao !== null} aoFechar={() => setConfirmacao(null)} titulo="Solicitação enviada">
+        <div className="space-y-4">
+          <div className="flex gap-3 items-start">
+            <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center flex-shrink-0"><MailCheck size={18} className="text-emerald-700" /></div>
+            <p className="text-sm text-slate-800 leading-relaxed">{confirmacao}</p>
+          </div>
+          <Botao className="w-full" onClick={() => setConfirmacao(null)}>Entendi</Botao>
+        </div>
+      </Janela>
     </div>
   );
 }

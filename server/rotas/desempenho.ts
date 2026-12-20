@@ -1,8 +1,11 @@
 // Meu Dashboard: notas, faltas, horas de estudo, comparação com o semestre
 // anterior e o risco de reprovação calculado pelo modelo treinado (ml/).
+//
+// Notas, faltas e matrículas são lançadas pela faculdade (banco institucional,
+// schema inst) e aqui só são consultadas: não existe rota que as altere.
 import type { Rotas } from "./comum";
-import { achou, emNomeDoUsuario, exigirPapel, idDaUrl, todos, um } from "./comum";
-import { booleano, data, falha, hojeLocal, inteiro, numero } from "../util";
+import { emNomeDoUsuario, exigirPapel, todos, um } from "./comum";
+import { falha, hojeLocal, inteiro, numero } from "../util";
 import { calcularRiscos, infoModelo, simular } from "../risco";
 
 /** Média mínima para aprovação usada nos textos e no cálculo de "quanto preciso tirar". */
@@ -14,52 +17,58 @@ export const rotasDesempenho: Rotas = (r, { banco }) => {
     const periodo = await um(q, `
       select p.id, p.codigo, p.inicio::text as inicio, p.fim::text as fim, p.semanas,
              app.semana_do_periodo(p.id, current_date) as semana
-      from periodo_letivo p where p.id = app.periodo_atual()`);
+      from inst.periodo_letivo p where p.id = app.periodo_atual()`);
     if (!periodo) return { vazio: true };
     const anterior = await um(q, `
-      select p.id, p.codigo, p.semanas from periodo_letivo p
+      select p.id, p.codigo, p.semanas from inst.periodo_letivo p
       where p.inicio < $1::date order by p.inicio desc limit 1`, [periodo.inicio]);
 
     const disciplinas = await todos(q, `
       select t.id as turma_id, d.nome, d.sigla, d.limite_faltas, d.total_aulas,
-             coalesce((select sum(f.quantidade) from falta f where f.matricula_id = m.id), 0)::int as faltas,
+             coalesce((select sum(f.quantidade) from inst.falta f where f.matricula_id = m.id), 0)::int as faltas,
              (select round(sum(n.valor * a.peso) / nullif(sum(a.peso), 0), 2)::float8
-                from nota n join avaliacao a on a.id = n.avaliacao_id
-               where a.turma_id = t.id and n.aluno_id = m.aluno_id) as media,
-             (select coalesce(sum(a.peso), 0)::float8 from avaliacao a where a.turma_id = t.id) as peso_total,
-             (select coalesce(sum(a.peso), 0)::float8 from avaliacao a join nota n on n.avaliacao_id = a.id and n.aluno_id = m.aluno_id
-               where a.turma_id = t.id) as peso_registrado,
-             (select coalesce(sum(n.valor * a.peso), 0)::float8 from avaliacao a join nota n on n.avaliacao_id = a.id and n.aluno_id = m.aluno_id
-               where a.turma_id = t.id) as pontos,
+                from inst.nota n join inst.avaliacao a on a.id = n.avaliacao_id
+               where n.matricula_id = m.id) as media,
+             (select coalesce(sum(a.peso), 0)::float8 from inst.avaliacao a where a.turma_id = t.id) as peso_total,
+             (select coalesce(sum(a.peso), 0)::float8 from inst.avaliacao a join inst.nota n on n.avaliacao_id = a.id
+               where n.matricula_id = m.id) as peso_registrado,
+             (select coalesce(sum(n.valor * a.peso), 0)::float8 from inst.avaliacao a join inst.nota n on n.avaliacao_id = a.id
+               where n.matricula_id = m.id) as pontos,
              coalesce(v.horas_estudo_semana, 0)::float8 as horas_semana,
              ant.media_final::float8 as media_ant,
-             coalesce((select sum(f.quantidade) from falta f where f.matricula_id = ant.id), 0)::int as faltas_ant
-      from matricula m
-      join turma t on t.id = m.turma_id
-      join disciplina d on d.id = t.disciplina_id
+             coalesce((select sum(f.quantidade) from inst.falta f where f.matricula_id = ant.id), 0)::int as faltas_ant
+      from inst.matricula m
+      join inst.turma t on t.id = m.turma_id
+      join inst.disciplina d on d.id = t.disciplina_id
       left join vw_variaveis_modelo v on v.matricula_id = m.id
       left join lateral (
-          select m2.id, m2.media_final from matricula m2 join turma t2 on t2.id = m2.turma_id
+          select m2.id, m2.media_final from inst.matricula m2 join inst.turma t2 on t2.id = m2.turma_id
           where m2.aluno_id = m.aluno_id and t2.disciplina_id = d.anterior_id and t2.periodo_id = $1
           limit 1) ant on true
-      where m.aluno_id = app.usuario_atual() and t.periodo_id = app.periodo_atual()
+      where m.aluno_id = app.aluno_atual() and t.periodo_id = app.periodo_atual()
       order by d.nome`, [anterior?.id ?? null]);
 
     const porSemana = await todos(q, `
       select app.semana_do_periodo(t.periodo_id, f.data) as semana, t.periodo_id, sum(f.quantidade)::int as n
-      from falta f join matricula m on m.id = f.matricula_id join turma t on t.id = m.turma_id
-      where m.aluno_id = app.usuario_atual() and t.periodo_id in ($1, $2)
+      from inst.falta f join inst.matricula m on m.id = f.matricula_id join inst.turma t on t.id = m.turma_id
+      where m.aluno_id = app.aluno_atual() and t.periodo_id in ($1, $2)
       group by 1, 2`, [periodo.id, anterior?.id ?? null]);
     const porDia = await todos(q, `
       select extract(isodow from f.data)::int as dia, t.periodo_id, sum(f.quantidade)::int as n
-      from falta f join matricula m on m.id = f.matricula_id join turma t on t.id = m.turma_id
-      where m.aluno_id = app.usuario_atual() and t.periodo_id in ($1, $2)
+      from inst.falta f join inst.matricula m on m.id = f.matricula_id join inst.turma t on t.id = m.turma_id
+      where m.aluno_id = app.aluno_atual() and t.periodo_id in ($1, $2)
       group by 1, 2`, [periodo.id, anterior?.id ?? null]);
     const estudo = await todos(q, `
       select app.semana_do_periodo($1, s.inicio::date) as semana, round(sum(s.duracao_min) / 60.0, 1)::float8 as horas
       from sessao_estudo s
-      where s.aluno_id = app.usuario_atual() and s.inicio::date between $2::date and current_date
+      where s.usuario_id = app.usuario_atual() and s.inicio::date between $2::date and current_date
       group by 1 order by 1`, [periodo.id, periodo.inicio]);
+    // Última vez que a faculdade lançou nota ou falta deste estudante.
+    const atualizacao = await um(q, `
+      select greatest(
+        (select max(n.lancada_em) from inst.nota n where n.matricula_id in (select app.matriculas_proprias())),
+        (select max(f.lancada_em) from inst.falta f where f.matricula_id in (select app.matriculas_proprias()))
+      ) as em`);
 
     // Faltas acumuladas semana a semana, neste período e no anterior.
     const semanas = Math.max(periodo.semanas, anterior?.semanas ?? 0);
@@ -123,6 +132,7 @@ export const rotasDesempenho: Rotas = (r, { banco }) => {
     return {
       hoje: hojeLocal(),
       media_minima: MEDIA_MINIMA,
+      atualizado_pela_faculdade_em: atualizacao?.em ?? null,
       periodo: { codigo: periodo.codigo, semana: periodo.semana, semanas: periodo.semanas, inicio: periodo.inicio },
       periodo_anterior: anterior ? { codigo: anterior.codigo, semanas: anterior.semanas } : null,
       disciplinas: comNecessaria,
@@ -163,64 +173,22 @@ export const rotasDesempenho: Rotas = (r, { banco }) => {
 
   r.get("/modelo", (_req, res) => res.json(infoModelo()));
 
-  // ── Notas (o próprio estudante registra) ──────────────────────────────────
-  r.get("/notas", emNomeDoUsuario(banco, (q) => todos(q, `
+  // ── Notas e faltas lançadas pela faculdade (somente consulta) ─────────────
+  r.get("/notas", exigirPapel("estudante"), emNomeDoUsuario(banco, (q) => todos(q, `
     select a.id, a.turma_id, d.nome as disciplina, d.sigla, a.titulo, a.tipo, a.data::text as data,
-           a.peso::float8 as peso, a.sala, n.valor::float8 as nota
-    from avaliacao a
-    join turma t on t.id = a.turma_id
-    join disciplina d on d.id = t.disciplina_id
-    left join nota n on n.avaliacao_id = a.id and n.aluno_id = app.usuario_atual()
-    where t.periodo_id = app.periodo_atual() and a.turma_id in (select app.turmas_matriculadas())
+           a.peso::float8 as peso, a.sala, n.valor::float8 as nota, n.lancada_em
+    from inst.avaliacao a
+    join inst.turma t on t.id = a.turma_id
+    join inst.disciplina d on d.id = t.disciplina_id
+    join inst.matricula m on m.turma_id = t.id and m.aluno_id = app.aluno_atual()
+    left join inst.nota n on n.avaliacao_id = a.id and n.matricula_id = m.id
+    where t.periodo_id = app.periodo_atual()
     order by d.nome, a.data nulls last, a.titulo`)));
 
-  r.put("/notas/:id", emNomeDoUsuario(banco, async (q, req) => {
-    const avaliacao = idDaUrl(req);
-    const valor = numero(req.body?.valor, "A nota", 0, 10);
-    achou(await um(q, "select id from avaliacao where id = $1 and turma_id in (select app.turmas_matriculadas())", [avaliacao]),
-      "Avaliação não encontrada nas suas turmas.");
-    await q.query(`
-      insert into nota (avaliacao_id, aluno_id, valor) values ($1, app.usuario_atual(), $2)
-      on conflict (avaliacao_id, aluno_id) do update set valor = excluded.valor, registrada_em = now()`,
-      [avaliacao, Math.round(valor * 100) / 100]);
-    return { ok: true };
-  }));
-
-  r.delete("/notas/:id", emNomeDoUsuario(banco, async (q, req) => {
-    achou(await um(q, "delete from nota where avaliacao_id = $1 and aluno_id = app.usuario_atual() returning id", [idDaUrl(req)]),
-      "Nota não encontrada.");
-    return { ok: true };
-  }));
-
-  // ── Faltas (o próprio estudante registra) ─────────────────────────────────
-  r.get("/faltas", emNomeDoUsuario(banco, (q) => todos(q, `
-    select f.id, t.id as turma_id, d.nome as disciplina, d.sigla, f.data::text as data, f.quantidade, f.justificada
-    from falta f join matricula m on m.id = f.matricula_id join turma t on t.id = m.turma_id
-    join disciplina d on d.id = t.disciplina_id
-    where m.aluno_id = app.usuario_atual() and t.periodo_id = app.periodo_atual()
+  r.get("/faltas", exigirPapel("estudante"), emNomeDoUsuario(banco, (q) => todos(q, `
+    select f.id, t.id as turma_id, d.nome as disciplina, d.sigla, f.data::text as data, f.quantidade, f.justificada, f.lancada_em
+    from inst.falta f join inst.matricula m on m.id = f.matricula_id join inst.turma t on t.id = m.turma_id
+    join inst.disciplina d on d.id = t.disciplina_id
+    where m.aluno_id = app.aluno_atual() and t.periodo_id = app.periodo_atual()
     order by f.data desc`)));
-
-  r.post("/faltas", emNomeDoUsuario(banco, async (q, req) => {
-    const b = req.body ?? {};
-    const turma = inteiro(b.turma_id, "Turma", 1);
-    const dia = data(b.data, "A data");
-    if (dia > hojeLocal()) falha(400, "A data da falta não pode estar no futuro.");
-    const quantidade = inteiro(b.quantidade ?? 2, "A quantidade de aulas", 1, 4);
-    const m = achou(await um(q, `
-      select m.id, p.inicio::text as inicio from matricula m join turma t on t.id = m.turma_id
-      join periodo_letivo p on p.id = t.periodo_id
-      where m.turma_id = $1 and m.aluno_id = app.usuario_atual() and t.periodo_id = app.periodo_atual()`, [turma]),
-      "Você não está matriculado nessa turma neste período.");
-    if (dia < m.inicio) falha(400, "Essa data é anterior ao início do período.");
-    await q.query(`
-      insert into falta (matricula_id, data, quantidade, justificada) values ($1, $2, $3, $4)
-      on conflict (matricula_id, data) do update set quantidade = excluded.quantidade, justificada = excluded.justificada`,
-      [m.id, dia, quantidade, booleano(b.justificada)]);
-    return { ok: true };
-  }));
-
-  r.delete("/faltas/:id", emNomeDoUsuario(banco, async (q, req) => {
-    achou(await um(q, "delete from falta where id = $1 returning id", [idDaUrl(req)]), "Falta não encontrada.");
-    return { ok: true };
-  }));
 };

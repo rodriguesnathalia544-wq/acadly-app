@@ -1,126 +1,162 @@
 @startuml
-' Enumerações: valores aceitos pelas restrições CHECK do banco (db/001_esquema.sql).
+' GERADO por docs/diagramas/ferramentas/gerar_classes.py: não edite à mão.
+' Fonte: db/001_banco_institucional.sql, db/002_banco_acadly.sql, db/003_funcoes.sql, db/004_seguranca.sql, db/005_autenticacao.sql e server/migracoes.ts.
 skinparam shadowing false
 skinparam dpi 150
 skinparam defaultFontName Arial
 skinparam defaultFontSize 12
-skinparam roundcorner 6
 skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
 skinparam class {
   BackgroundColor #FFFFFF
   BorderColor #4F46E5
   ArrowColor #475569
+  BackgroundColor<<inst>> #FFF7ED
+  BorderColor<<inst>> #C2410C
+}
+skinparam package {
+  BackgroundColor<<inst>> #FFFBF5
+  BorderColor<<inst>> #C2410C
+  BackgroundColor<<public>> #F8FAFF
+  BorderColor<<public>> #4F46E5
 }
 hide empty members
-title Diagrama de classes (parte 6) – Enumerações (domínios dos atributos)
+hide <<public>> stereotype
 
-enum Papel {
-  estudante
-  professor
-  administrador
+title Classes (parte 6) – Enumerações (valores aceitos pelos CHECK do banco)
+
+package "Banco institucional (inst) – só leitura para o Acadly" <<inst>> {
+enum SituacaoAluno <<inst>> {
+  ativo
+  trancado
+  formado
+  ..
+  usado em inst.aluno.situacao
 }
-enum Turno {
+enum Turno <<inst>> {
   matutino
   vespertino
   noturno
+  ..
+  usado em inst.turma.turno
 }
-enum SituacaoMatricula {
+enum SituacaoMatricula <<inst>> {
   cursando
   aprovado
   reprovado
   trancado
+  ..
+  usado em inst.matricula.situacao
 }
-enum TipoAvaliacao {
+enum TipoAvaliacao <<inst>> {
   prova
   trabalho
   atividade
+  ..
+  usado em inst.avaliacao.tipo
+}
+enum TipoEventoInstitucional <<inst>> {
+  prova
+  entrega
+  financeiro
+  evento
+  feriado
+  ..
+  usado em inst.evento.tipo
+}
+enum TipoEspaco <<inst>> {
+  laboratorio
+  sala_estudo
+  sala_reuniao
+  auditorio
+  ..
+  usado em inst.espaco.tipo
+}
+}
+package "Acadly (public)" <<public>> {
+enum Papel {
+  estudante
+  professor
+  administrador
+  ..
+  usado em usuario.papel
+}
+enum TipoEventoPessoal {
+  academico
+  pessoal
+  ..
+  usado em evento_pessoal.tipo
 }
 enum Prioridade {
   alta
   media
   baixa
+  ..
+  usado em tarefa.prioridade
 }
-enum TipoEvento {
-  prova
-  entrega
-  financeiro
-  evento
-  pessoal
+enum OrigemSessao {
+  pomodoro
+  manual
+  ..
+  usado em sessao_estudo.origem
 }
-enum TipoAlerta {
+enum TipoAviso {
   urgente
   aviso
   info
+  ..
+  usado em aviso.tipo
+  usado em notificacao.tipo
 }
 enum OrigemNotificacao {
   prazo
   risco
   sistema
+  ..
+  usado em notificacao.origem
 }
-enum OrigemSessao {
-  pomodoro
-  manual
+enum TipoArquivo {
+  pdf
+  pptx
+  docx
+  ..
+  usado em material.arquivo_tipo
 }
-enum StatusMaterial {
-  processando
-  pronto
-}
-enum CanalInteracao {
+enum CanalAssistente {
   chatbot
   dashboard
-}
-enum TipoEspaco {
-  laboratorio
-  sala_estudo
-  sala_reuniao
-}
-enum StatusReserva {
-  confirmada
-  cancelada
+  ..
+  usado em interacao_assistente.canal
 }
 enum VarianteModelo {
-  A : faltas, horas de estudo, reprovações
-  B : variáveis de A + nota da P1
+  A
+  B
+  ..
+  usado em predicao_risco.variante
 }
 enum NivelRisco {
   baixo
   medio
   alto
+  ..
+  usado em predicao_risco.nivel
 }
-enum TipoSolicitacao {
+enum TipoSolicitacaoLgpd {
   acesso
   correcao
   exclusao
   portabilidade
+  ..
+  usado em solicitacao_lgpd.tipo
 }
-enum StatusSolicitacao {
+enum StatusSolicitacaoLgpd {
   aberta
   atendida
   recusada
+  ..
+  usado em solicitacao_lgpd.status
 }
-Papel -[hidden]right- Turno
-Papel -[hidden]down- Prioridade
-Turno -[hidden]right- SituacaoMatricula
-Turno -[hidden]down- TipoEvento
-SituacaoMatricula -[hidden]right- TipoAvaliacao
-SituacaoMatricula -[hidden]down- TipoAlerta
-TipoAvaliacao -[hidden]down- OrigemNotificacao
-Prioridade -[hidden]right- TipoEvento
-Prioridade -[hidden]down- OrigemSessao
-TipoEvento -[hidden]right- TipoAlerta
-TipoEvento -[hidden]down- StatusMaterial
-TipoAlerta -[hidden]right- OrigemNotificacao
-TipoAlerta -[hidden]down- CanalInteracao
-OrigemNotificacao -[hidden]down- TipoEspaco
-OrigemSessao -[hidden]right- StatusMaterial
-OrigemSessao -[hidden]down- StatusReserva
-StatusMaterial -[hidden]right- CanalInteracao
-StatusMaterial -[hidden]down- VarianteModelo
-CanalInteracao -[hidden]right- TipoEspaco
-CanalInteracao -[hidden]down- NivelRisco
-TipoEspaco -[hidden]down- TipoSolicitacao
-StatusReserva -[hidden]right- VarianteModelo
-StatusReserva -[hidden]down- StatusSolicitacao
-VarianteModelo -[hidden]right- NivelRisco
-NivelRisco -[hidden]right- TipoSolicitacao
+}
 @enduml

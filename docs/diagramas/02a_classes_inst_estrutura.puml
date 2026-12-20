@@ -1,0 +1,124 @@
+@startuml
+' GERADO por docs/diagramas/ferramentas/gerar_classes.py: não edite à mão.
+' Fonte: db/001_banco_institucional.sql, db/002_banco_acadly.sql, db/003_funcoes.sql, db/004_seguranca.sql, db/005_autenticacao.sql e server/migracoes.ts.
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+  BackgroundColor<<inst>> #FFF7ED
+  BorderColor<<inst>> #C2410C
+}
+skinparam package {
+  BackgroundColor<<inst>> #FFFBF5
+  BorderColor<<inst>> #C2410C
+  BackgroundColor<<public>> #F8FAFF
+  BorderColor<<public>> #4F46E5
+}
+hide empty members
+hide <<public>> stereotype
+
+title Classes (parte 1) – Banco institucional (inst): estrutura acadêmica e pessoas
+
+package "Banco institucional (inst) – só leitura para o Acadly" <<inst>> {
+class Instituicao <<inst>> {
+  + id : smallint {id}
+  + nome : text
+  + sigla : text {unique}
+}
+class Curso <<inst>> {
+  + id : smallint {id}
+  + nome : text
+  + sigla : text
+  + total_semestres : smallint {default 8}
+  + horas_complementares_exigidas : smallint {default 200}
+  ..
+  {unique (instituicao_id, sigla)}
+}
+class PeriodoLetivo <<inst>> {
+  + id : smallint {id}
+  + codigo : text {unique}
+  + inicio : date
+  + fim : date
+  + semanas : smallint {default 20}
+}
+class Aluno <<inst>> {
+  + id : integer {id}
+  + ra : text {unique}
+  + nome : text
+  + email_institucional : text {unique}
+  + semestre_atual : smallint [0..1]
+  + situacao : SituacaoAluno {default 'ativo'}
+}
+class Docente <<inst>> {
+  + id : integer {id}
+  + registro : text {unique}
+  + nome : text
+  + email_institucional : text {unique}
+  + ativo : boolean {default true}
+}
+class Disciplina <<inst>> {
+  + id : smallint {id}
+  + codigo : text {unique}
+  + nome : text
+  + sigla : text
+  + semestre_sugerido : smallint [0..1]
+  + total_aulas : smallint {default 40}
+  + limite_faltas : smallint [0..1] {= (total_aulas / 4)::smallint}
+}
+class Turma <<inst>> {
+  + id : integer {id}
+  + codigo : text
+  + turno : Turno {default 'noturno'}
+  ..
+  {unique (disciplina_id, periodo_id, codigo)}
+}
+class Matricula <<inst>> {
+  + id : integer {id}
+  + situacao : SituacaoMatricula {default 'cursando'}
+  + media_final : numeric(4,2) [0..1]
+  ..
+  {unique (aluno_id, turma_id)}
+}
+class HorarioAula <<inst>> {
+  + id : integer {id}
+  + dia_semana : smallint
+  + inicio : time
+  + fim : time
+  + sala : text
+}
+}
+Instituicao "1" -- "*" Curso : instituicao >
+Curso "1" -- "*" Aluno : curso >
+Curso "1" -- "*" Disciplina : curso >
+Disciplina "0..1" -- "*" Disciplina : anterior >
+Disciplina "1" -- "*" Turma : disciplina >
+PeriodoLetivo "1" -- "*" Turma : periodo >
+Docente "0..1" -- "*" Turma : docente >
+Aluno "1" -- "*" Matricula : aluno >
+Turma "1" -- "*" Matricula : turma >
+Turma "1" -- "*" HorarioAula : turma >
+note bottom of Turma
+  docente: professor responsável no cadastro
+  da faculdade. É o que define em quais turmas
+  o professor publica avisos e materiais
+  (app.pode_ensinar).
+end note
+legend right
+  <b>Leitura</b>
+  {id} = chave primária · [0..1] = aceita nulo
+  Chaves estrangeiras aparecem como associações
+  (multiplicidade igual ao NOT NULL / UNIQUE do SQL)
+  <<inst>> = banco institucional representado:
+  o Acadly só consulta (SELECT); quem grava é a faculdade
+  Classes cinza: detalhadas em outra parte
+endlegend
+
+@enduml

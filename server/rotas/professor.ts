@@ -1,115 +1,101 @@
-// Área do professor: turmas que leciona, dados agregados da turma (nunca
-// individuais), publicação de materiais e de avaliações. Avaliações também
-// podem ser publicadas pelo representante da turma.
+// Área do professor: turmas que leciona no cadastro da faculdade, números
+// agregados da turma (nunca dados individuais) e materiais enviados como
+// arquivo (PDF, PowerPoint ou Word). Avisos ficam em rotas/organizacao.ts.
+// O professor não lança notas, faltas nem avaliações pelo Acadly: isso é da faculdade.
+import crypto from "node:crypto";
 import type { Rotas } from "./comum";
-import { achou, emNomeDoUsuario, exigirPapel, idDaUrl, todos, um } from "./comum";
-import { booleano, data, falha, inteiro, numero, opcao, texto, textoOpcional } from "../util";
+import { achou, emNomeDoUsuario, exigirPapel, idDaUrl, limitePorUsuario, todos, um } from "./comum";
+import { falha, inteiro, texto } from "../util";
+import { TAMANHO_MAXIMO, extrairTrechos, identificarArquivo } from "../extracao";
 
-const fmtData = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/;
 
 export const rotasProfessor: Rotas = (r, { banco }) => {
-  r.get("/professor/turmas", exigirPapel("professor"), emNomeDoUsuario(banco, async (q, req) => {
-    const validado = req.usuario!.professor_validado;
+  r.get("/professor/turmas", exigirPapel("professor"), emNomeDoUsuario(banco, async (q) => {
     const turmas = await todos(q, `
-      select t.id, d.nome as disciplina, d.sigla, t.codigo, t.codigo_convite, p.codigo as periodo,
+      select t.id, d.nome as disciplina, d.sigla, t.codigo, t.turno, p.codigo as periodo,
              coalesce((select json_agg(json_build_object('dia', h.dia_semana, 'inicio', to_char(h.inicio, 'HH24:MI'),
                                                          'fim', to_char(h.fim, 'HH24:MI'), 'sala', h.sala)
                                        order by h.dia_semana)
-                       from horario_aula h where h.turma_id = t.id), '[]'::json) as horarios,
+                       from inst.horario_aula h where h.turma_id = t.id), '[]'::json) as horarios,
              (select count(*) from material mt where mt.turma_id = t.id)::int as materiais,
-             (select count(*) from avaliacao a where a.turma_id = t.id)::int as avaliacoes
-      from turma t join disciplina d on d.id = t.disciplina_id join periodo_letivo p on p.id = t.periodo_id
-      where t.professor_id = app.usuario_atual() and t.periodo_id = app.periodo_atual()
+             (select count(*) from aviso av where av.turma_id = t.id)::int as avisos
+      from inst.turma t join inst.disciplina d on d.id = t.disciplina_id join inst.periodo_letivo p on p.id = t.periodo_id
+      where t.id in (select app.turmas_lecionadas()) and t.periodo_id = app.periodo_atual()
       order by d.nome`);
-    if (validado) {
-      for (const t of turmas) t.agregados = (await um(q, "select app.agregados_turma($1) as a", [t.id]))?.a ?? null;
-    }
-    return { validado, turmas };
+    for (const t of turmas) t.agregados = (await um(q, "select app.agregados_turma($1) as a", [t.id]))?.a ?? null;
+    return { turmas };
   }));
 
-  r.get("/professor/turmas/:id/agregados", exigirPapel("professor", "administrador"), emNomeDoUsuario(banco, async (q, req) =>
+  r.get("/professor/turmas/:id/agregados", exigirPapel("professor"), emNomeDoUsuario(banco, async (q, req) =>
     (await um(q, "select app.agregados_turma($1) as a", [idDaUrl(req)]))?.a));
 
   // ── Materiais ─────────────────────────────────────────────────────────────
-  r.get("/professor/materiais", exigirPapel("professor", "administrador"), emNomeDoUsuario(banco, (q) => todos(q, `
-    select m.id, m.titulo, m.arquivo_nome, m.publicado_em, m.turma_id, d.sigla, d.nome as disciplina,
+  r.get("/professor/materiais", exigirPapel("professor"), emNomeDoUsuario(banco, (q) => todos(q, `
+    select m.id, m.titulo, m.arquivo_nome, m.arquivo_tipo, m.arquivo_tamanho, m.publicado_em, m.turma_id, d.sigla,
+           d.nome as disciplina, exists (select 1 from arquivo_material a where a.material_id = m.id) as tem_arquivo,
            (select count(*) from trecho_material tr where tr.material_id = m.id)::int as trechos
-    from material m join turma t on t.id = m.turma_id join disciplina d on d.id = t.disciplina_id
+    from material m join inst.turma t on t.id = m.turma_id join inst.disciplina d on d.id = t.disciplina_id
     where m.autor_id = app.usuario_atual()
     order by m.publicado_em desc`)));
 
-  r.post("/professor/materiais", exigirPapel("professor", "administrador"), emNomeDoUsuario(banco, async (q, req) => {
-    const b = req.body ?? {};
-    const turma = inteiro(b.turma_id, "Turma", 1);
-    const titulo = texto(b.titulo, "o título da aula", 120);
-    const lista = Array.isArray(b.trechos) ? b.trechos : [];
-    if (!lista.length || lista.length > 60) falha(400, "Inclua de 1 a 60 trechos (um por slide ou página).");
-    const numeros = new Set<number>();
-    const trechos = lista.map((t: any, i: number) => {
-      const n = inteiro(t?.numero ?? i + 1, `Número do trecho ${i + 1}`, 1, 999);
-      if (numeros.has(n)) falha(400, `O slide ${n} aparece duas vezes.`);
-      numeros.add(n);
-      const pergunta = textoOpcional(t?.pergunta, `Pergunta do slide ${n}`, 300);
-      const resposta = textoOpcional(t?.resposta, `Resposta do slide ${n}`, 300);
-      if (!!pergunta !== !!resposta) falha(400, `No slide ${n}, preencha pergunta e resposta juntas (ou nenhuma).`);
-      return { n, titulo: texto(t?.titulo, `o título do slide ${n}`, 120), texto: texto(t?.texto, `o texto do slide ${n}`, 1500),
-        prova: booleano(t?.ponto_prova), pergunta, resposta };
+  // Envio do arquivo (JSON com o conteúdo em base64; o limite de tamanho desta
+  // rota é maior, veja server/app.ts). O servidor confere o vínculo docente, a
+  // extensão, o tipo, a assinatura e o tamanho antes de gravar.
+  r.post("/professor/materiais", exigirPapel("professor"),
+    limitePorUsuario(10, 60_000, "Muitos envios seguidos. Espere um minuto e tente de novo."),
+    async (req, res) => {
+      const b = req.body ?? {};
+      const turma = inteiro(b.turma_id, "Turma", 1);
+      const titulo = texto(b.titulo, "o título do material", 120);
+      const arquivo = b.arquivo ?? {};
+      const nome = texto(arquivo.nome, "o nome do arquivo", 200);
+      const mime = typeof arquivo.tipo === "string" ? arquivo.tipo.slice(0, 200) : "";
+      const conteudo = typeof arquivo.conteudo === "string" ? arquivo.conteudo.replace(/^data:[^,]*;base64,/, "") : "";
+      if (!conteudo) falha(400, "Escolha o arquivo do material.");
+      if (conteudo.length > Math.ceil(TAMANHO_MAXIMO / 3) * 4 + 8) falha(413, "O arquivo passa de 10 MB.");
+      if (!BASE64.test(conteudo)) falha(400, "O arquivo chegou corrompido. Tente enviar de novo.");
+
+      const usuario = req.usuario!.id;
+      const leciona = await banco.comoUsuario(usuario, (q) => um(q, "select app.pode_ensinar($1) as ok", [turma]));
+      if (!leciona?.ok) falha(403, "Você só envia materiais para as turmas em que é o professor no cadastro da faculdade.");
+
+      const bytes = Buffer.from(conteudo, "base64");
+      const tipo = identificarArquivo(nome, mime, bytes);
+      const trechos = await extrairTrechos(tipo, bytes);
+      const sha256 = crypto.createHash("sha256").update(bytes).digest("hex");
+
+      // A política de RLS confere de novo que quem grava é o professor da turma.
+      const id = await banco.comoUsuario(usuario, async (q) => {
+        const material = await um(q, `
+          insert into material (turma_id, autor_id, titulo, arquivo_nome, arquivo_tipo, arquivo_tamanho)
+          values ($1, app.usuario_atual(), $2, $3, $4, $5) returning id`,
+          [turma, titulo, nome.replace(/[\\/]/g, "_").slice(0, 200), tipo, bytes.length]);
+        await q.query("insert into arquivo_material (material_id, conteudo, sha256) values ($1, decode($2, 'base64'), $3)",
+          [material!.id, bytes.toString("base64"), sha256]);
+        for (const t of trechos) {
+          await q.query(`
+            insert into trecho_material (material_id, numero, titulo, texto, ponto_prova, pergunta, resposta)
+            values ($1, $2, $3, $4, false, $5, $6)`, [material!.id, t.numero, t.titulo, t.texto, t.pergunta, t.resposta]);
+        }
+        await q.query(`
+          insert into aviso (turma_id, autor_id, titulo, mensagem, tipo, origem)
+          values ($1, app.usuario_atual(), $2, $3, 'info', 'Professor')`,
+          [turma, `Material publicado: ${titulo}`.slice(0, 120),
+           trechos.length
+             ? "O arquivo já está em Meu Dashboard → Slides & resumos, com busca no conteúdo."
+             : "O arquivo já está em Meu Dashboard → Slides & resumos, para baixar."]);
+        return material!.id as number;
+      });
+      res.json({
+        ok: true, id, tipo, tamanho: bytes.length, trechos: trechos.length,
+        aviso: trechos.length ? null : "Não encontramos texto no arquivo (pode ser escaneado). Os estudantes conseguem baixar, mas a busca e o resumo não vão achar o conteúdo.",
+      });
     });
-    // A política de RLS só deixa inserir quem é o professor validado da turma.
-    const material = await um(q, `
-      insert into material (turma_id, autor_id, titulo, arquivo_nome) values ($1, app.usuario_atual(), $2, $3)
-      returning id`, [turma, titulo, textoOpcional(b.arquivo_nome, "O nome do arquivo", 120)]);
-    for (const t of trechos) {
-      await q.query(`
-        insert into trecho_material (material_id, numero, titulo, texto, ponto_prova, pergunta, resposta)
-        values ($1, $2, $3, $4, $5, $6, $7)`, [material!.id, t.n, t.titulo, t.texto, t.prova, t.pergunta, t.resposta]);
-    }
-    await q.query(`
-      insert into aviso (turma_id, autor_id, titulo, mensagem, tipo, origem)
-      values ($1, app.usuario_atual(), $2, $3, 'info', 'Professor')`,
-      [turma, `Material publicado: ${titulo}`.slice(0, 120),
-       `Os slides já estão em Meu Dashboard → Slides & resumos, com busca${trechos.some((t: any) => t.pergunta) ? " e flashcards" : ""}.`]);
-    return { ok: true, id: material!.id, trechos: trechos.length };
-  }));
 
-  r.delete("/professor/materiais/:id", exigirPapel("professor", "administrador"), emNomeDoUsuario(banco, async (q, req) => {
-    achou(await um(q, "delete from material where id = $1 returning id", [idDaUrl(req)]), "Material não encontrado.");
+  r.delete("/professor/materiais/:id", exigirPapel("professor"), emNomeDoUsuario(banco, async (q, req) => {
+    achou(await um(q, "delete from material where id = $1 and autor_id = app.usuario_atual() returning id", [idDaUrl(req)]),
+      "Material não encontrado entre os seus.");
     return { ok: true };
-  }));
-
-  // ── Avaliações (professor validado ou representante da turma) ─────────────
-  r.post("/avaliacoes", emNomeDoUsuario(banco, async (q, req) => {
-    const b = req.body ?? {};
-    const turma = inteiro(b.turma_id, "Turma", 1);
-    const titulo = texto(b.titulo, "o nome da avaliação (ex.: P2)", 40);
-    const tipo = opcao(b.tipo ?? "prova", "O tipo", ["prova", "trabalho", "atividade"] as const);
-    const dia = data(b.data, "A data");
-    const peso = numero(b.peso ?? 1, "O peso", 0.5, 10);
-    const sala = textoOpcional(b.sala, "A sala", 20);
-    const existe = await um(q, "select 1 from avaliacao where turma_id = $1 and lower(titulo) = lower($2)", [turma, titulo]);
-    if (existe) falha(409, `Já existe uma avaliação "${titulo}" nessa turma.`);
-    const nova = await um(q, `
-      insert into avaliacao (turma_id, titulo, tipo, data, peso, sala, criado_por)
-      values ($1, $2, $3, $4, $5, $6, app.usuario_atual()) returning id`, [turma, titulo, tipo, dia, peso, sala]);
-    // Entra na agenda da turma no horário da aula daquele dia (ou às 19h).
-    const aula = await um(q, `
-      select d.nome as disciplina, to_char(h.inicio, 'HH24:MI') as inicio, to_char(h.fim, 'HH24:MI') as fim, h.sala
-      from turma t join disciplina d on d.id = t.disciplina_id
-      left join horario_aula h on h.turma_id = t.id and h.dia_semana = extract(isodow from $2::date)
-      where t.id = $1 limit 1`, [turma, dia]);
-    const local = sala ? `Sala ${sala}` : aula?.sala ? `Sala ${aula.sala}` : null;
-    await q.query(`
-      insert into evento (titulo, tipo, inicio, fim, local, turma_id, avaliacao_id, criado_por)
-      values ($1, $2, ($3::date + $4::time)::timestamptz, ($3::date + $5::time)::timestamptz, $6, $7, $8, app.usuario_atual())`,
-      [`${titulo} de ${aula?.disciplina ?? "turma"}`, tipo === "prova" ? "prova" : "entrega", dia,
-       aula?.inicio ?? "19:00", aula?.fim ?? "20:40", local, turma, nova!.id]);
-    await q.query(`
-      insert into aviso (turma_id, autor_id, titulo, mensagem, tipo, origem)
-      values ($1, app.usuario_atual(), $2, $3, 'aviso', $4)`,
-      [turma, `${titulo} de ${aula?.disciplina ?? "turma"} marcada para ${fmtData(dia)}`.slice(0, 120),
-       `${tipo === "prova" ? "Prova" : tipo === "trabalho" ? "Entrega do trabalho" : "Atividade"} em ${fmtData(dia)}${local ? `, ${local}` : ""}. ` +
-       "Depois, registre sua nota em Meu Dashboard para acompanhar sua média.",
-       req.usuario!.papel === "professor" ? "Professor" : "Representante"]);
-    return { ok: true, id: nova!.id };
   }));
 };

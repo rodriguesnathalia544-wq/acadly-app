@@ -1,6 +1,7 @@
 @startuml
-' Sequência: cadastro, login e primeira requisição autenticada.
-' Fonte: server/auth.ts (Better Auth), server/app.ts (middleware de sessão), server/banco.ts.
+' Sequência: cadastro com e-mail institucional, login e requisição autenticada.
+' Fonte: server/auth.ts (Better Auth, databaseHooks.user.create.before/after, localizarVinculo, vincularConta),
+' server/app.ts (carregarUsuario), server/banco.ts (comoUsuario), db/004_seguranca.sql.
 skinparam shadowing false
 skinparam dpi 150
 skinparam defaultFontName Arial
@@ -8,28 +9,36 @@ skinparam defaultFontSize 12
 skinparam sequenceMessageAlign left
 skinparam responseMessageBelowArrow true
 autonumber
-title Diagrama de sequência – Cadastro, login e requisição autenticada
+title Diagrama de sequência – Cadastro com e-mail institucional, login e requisição autenticada
 
-actor "Estudante" as U
-participant "Front-end\n(React SPA)" as FE
+actor "Estudante ou\nprofessor" as U
+participant "Front-end\n(Entrar.tsx)" as FE
 participant "API Express\n(app.ts)" as API
 participant "Better Auth\n(auth.ts)" as BA
-database "PostgreSQL\n(PGlite local ou gerenciado)" as DB
+database "PostgreSQL\nschema public" as PUB
+database "PostgreSQL\nschema inst\n(banco institucional)" as INST
 
 == Cadastro ==
-U -> FE : informa nome, e-mail e senha
+U -> FE : informa nome, e-mail institucional e senha
 FE -> API : POST /api/auth/sign-up/email\n{name, email, password}
 API -> BA : toNodeHandler(auth)
-BA -> BA : limite de 5 cadastros/min;\nsenha com 8 a 72 caracteres
-BA -> DB : [hook before] select 1 from usuario\nwhere email = lower(email)
-alt e-mail já existe
-  BA --> FE : 422 "Este e-mail já está cadastrado"
-else e-mail novo
-  BA -> BA : gera hash scrypt da senha
-  BA -> DB : insert auth_user; insert auth_account\n(provider_id = 'credential', password = hash)
-  BA -> DB : [hook after] insert usuario\n(nome, email, papel = 'estudante', auth_id)
-  BA -> DB : insert auth_session (token, expires_at = +7 dias)\n(autoSignIn)
-  BA --> FE : 200 + Set-Cookie acadly.session_token\n(httpOnly, SameSite=Lax; Secure em https)
+BA -> BA : limite de 5 cadastros/min por IP;\nsenha com 8 a 72 caracteres
+BA -> BA : [hook user.create.before]\nnome com 2 a 100 letras
+BA -> PUB : [sistema] localizarVinculo: select usuario\nwhere email = lower(email)
+alt conta já tem login
+  BA --> FE : 422 "Este e-mail já tem conta no Acadly."
+else sem conta
+  BA -> INST : [sistema] select inst.aluno\nwhere email_institucional = email and situacao = 'ativo'
+  BA -> INST : [sistema] select inst.docente\nwhere email_institucional = email and ativo
+  alt e-mail fora do cadastro da faculdade (e sem conta preparada)
+    BA --> FE : 403 "Use o seu e-mail institucional..."
+  else aluno, docente ou conta preparada do administrador
+    BA -> BA : name = nome do cadastro da faculdade;\nhash scrypt da senha
+    BA -> PUB : insert auth_user; insert auth_account\n(provider_id = 'credential', password = hash)
+    BA -> PUB : [hook user.create.after] vincularConta:\ninsert usuario (email, nome, papel = estudante|professor,\naluno_id | docente_id, auth_id)\nou update usuario set auth_id (conta preparada)
+    BA -> PUB : insert auth_session (token, expires_at = +7 dias)\n(autoSignIn)
+    BA --> FE : 200 + Set-Cookie acadly.session_token\n(httpOnly, SameSite=Lax; Secure em https)
+  end
 end
 
 == Login ==
@@ -37,35 +46,35 @@ U -> FE : informa e-mail e senha
 FE -> API : POST /api/auth/sign-in/email
 API -> BA : toNodeHandler(auth)
 BA -> BA : limite de 8 tentativas/min
-BA -> DB : busca auth_user e auth_account pelo e-mail
-BA -> BA : compara a senha com o hash scrypt
+BA -> PUB : busca auth_user e auth_account;\ncompara a senha com o hash scrypt
 alt senha incorreta
   BA --> FE : 401 credenciais inválidas
 else senha correta
-  BA -> DB : insert auth_session
+  BA -> PUB : insert auth_session
   BA --> FE : 200 + Set-Cookie acadly.session_token
 end
-FE -> API : GET /api/auth/get-session
-API -> BA : getSession
-BA --> FE : {user, session}
 
-== Requisição autenticada (ex.: GET /api/inicio) ==
-FE -> API : GET /api/inicio (cookie de sessão)
-API -> BA : auth.api.getSession(headers)
-BA -> DB : select auth_session pelo token (não expirada)
+== Requisição autenticada (ex.: GET /api/dashboard) ==
+FE -> API : GET /api/dashboard (cookie de sessão)
+API -> BA : carregarUsuario: auth.api.getSession(headers)
+BA -> PUB : select auth_session pelo token (não expirada)
 alt sem sessão válida
   API --> FE : 401 "Faça login para continuar."
 else sessão válida
-  API -> DB : [sistema] select usuario where auth_id = user.id
-  opt perfil ainda não existe
-    API -> DB : [sistema] insert usuario (papel = 'estudante')
+  API -> PUB : [sistema] select usuario where auth_id = user.id
+  opt login sem conta (cadastro interrompido)
+    API -> PUB : [sistema] vincularConta (se o e-mail estiver no cadastro da faculdade)
   end
-  alt usuario.ativo = false
+  alt sem conta ligada
+    API --> FE : 403 "Este login não está ligado a um estudante ou professor..."
+  else usuario.ativo = false
     API --> FE : 403 "Sua conta está desativada."
-  else ativo
-    API -> DB : BEGIN; set_config('app.usuario_id', id, true);\nSET LOCAL ROLE acadly_app
-    API -> DB : consultas da rota (RLS filtra as linhas)
-    API -> DB : COMMIT
+  else conta ativa
+    API -> API : exigirPapel("estudante")\n(403 para outro perfil)
+    API -> PUB : comoUsuario: BEGIN;\nset_config('app.usuario_id', id, true);\nSET LOCAL ROLE acadly_app
+    API -> INST : SELECT sob RLS (só matrículas, notas e faltas\ndo próprio aluno; nenhuma escrita permitida)
+    API -> PUB : SELECT/INSERT sob RLS (dados do próprio usuário)
+    API -> PUB : COMMIT
     API --> FE : 200 JSON
   end
 end
@@ -74,6 +83,6 @@ end
 U -> FE : clica em Sair
 FE -> API : POST /api/auth/sign-out
 API -> BA : signOut
-BA -> DB : delete auth_session
+BA -> PUB : delete auth_session
 BA --> FE : 200 + cookie apagado
 @enduml

@@ -1,0 +1,135 @@
+@startuml
+' GERADO por docs/diagramas/ferramentas/gerar_classes.py: não edite à mão.
+' Fonte: db/001_banco_institucional.sql, db/002_banco_acadly.sql, db/003_funcoes.sql, db/004_seguranca.sql, db/005_autenticacao.sql e server/migracoes.ts.
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+  BackgroundColor<<inst>> #FFF7ED
+  BorderColor<<inst>> #C2410C
+}
+skinparam package {
+  BackgroundColor<<inst>> #FFFBF5
+  BorderColor<<inst>> #C2410C
+  BackgroundColor<<public>> #F8FAFF
+  BorderColor<<public>> #4F46E5
+}
+hide empty members
+hide <<public>> stereotype
+
+title Classes (parte 2) – Banco institucional (inst): desempenho, horas, calendário, espaços e contatos
+
+package "Banco institucional (inst) – só leitura para o Acadly" <<inst>> {
+class Avaliacao <<inst>> {
+  + id : integer {id}
+  + titulo : text
+  + tipo : TipoAvaliacao
+  + data : date [0..1]
+  + peso : numeric(4,2) {default 1}
+  + sala : text [0..1]
+  ..
+  {unique (turma_id, titulo)}
+}
+class Nota <<inst>> {
+  + id : integer {id}
+  + valor : numeric(4,2)
+  + lancada_em : timestamptz
+  ..
+  {unique (avaliacao_id, matricula_id)}
+}
+class Falta <<inst>> {
+  + id : integer {id}
+  + data : date
+  + quantidade : smallint {default 1}
+  + justificada : boolean {default false}
+  + lancada_em : timestamptz
+  ..
+  {unique (matricula_id, data)}
+}
+class CategoriaAtividade <<inst>> {
+  + id : smallint {id}
+  + nome : text {unique}
+  + meta_horas : smallint
+  + cor : text {default '#4F46E5'}
+}
+class AtividadeComplementar <<inst>> {
+  + id : integer {id}
+  + descricao : text
+  + horas : numeric(5,1)
+  + data : date
+}
+class EventoInstitucional <<inst>> {
+  + id : integer {id}
+  + titulo : text
+  + tipo : TipoEventoInstitucional
+  + inicio : timestamptz
+  + fim : timestamptz [0..1]
+  + local : text [0..1]
+}
+class Espaco <<inst>> {
+  + id : smallint {id}
+  + nome : text {unique}
+  + tipo : TipoEspaco
+  + capacidade : smallint
+  + bloco : text [0..1]
+  + abre : time {default '08:00'}
+  + fecha : time {default '22:00'}
+  + ativo : boolean {default true}
+}
+class ReservaEspaco <<inst>> {
+  + id : integer {id}
+  + inicio : timestamptz
+  + fim : timestamptz
+  + finalidade : text [0..1]
+  ..
+  {reserva_sem_conflito: sem sobreposição por espaço}
+}
+class Contato <<inst>> {
+  + id : smallint {id}
+  + nome : text
+  + setor : text
+  + telefone : text [0..1]
+  + ramal : text [0..1]
+  + email : text [0..1]
+  + horario : text [0..1]
+  + ativo : boolean {default true}
+}
+}
+class Turma <<inst>> #EEEEEE {
+}
+class Matricula <<inst>> #EEEEEE {
+}
+class Aluno <<inst>> #EEEEEE {
+}
+Turma "1" -- "*" Avaliacao : turma >
+Avaliacao "1" -- "*" Nota : avaliacao >
+Matricula "1" -- "*" Nota : matricula >
+Matricula "1" -- "*" Falta : matricula >
+Aluno "1" -- "*" AtividadeComplementar : aluno >
+CategoriaAtividade "1" -- "*" AtividadeComplementar : categoria >
+Turma "0..1" -- "*" EventoInstitucional : turma >
+Avaliacao "0..1" -- "*" EventoInstitucional : avaliacao >
+Espaco "1" -- "*" ReservaEspaco : espaco >
+note bottom of ReservaEspaco
+  Ocupação oficial. O Acadly só consulta;
+  o professor envia um pedido (SolicitacaoReserva).
+end note
+legend right
+  <b>Leitura</b>
+  {id} = chave primária · [0..1] = aceita nulo
+  Chaves estrangeiras aparecem como associações
+  (multiplicidade igual ao NOT NULL / UNIQUE do SQL)
+  <<inst>> = banco institucional representado:
+  o Acadly só consulta (SELECT); quem grava é a faculdade
+  Classes cinza: detalhadas em outra parte
+endlegend
+
+@enduml

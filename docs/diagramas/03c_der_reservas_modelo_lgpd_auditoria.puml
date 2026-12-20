@@ -1,0 +1,129 @@
+@startuml
+' GERADO por docs/diagramas/ferramentas/gerar_der.py: não edite à mão.
+' Fonte: db/001_banco_institucional.sql, db/002_banco_acadly.sql, db/003_funcoes.sql, db/004_seguranca.sql, db/005_autenticacao.sql e server/migracoes.ts (tabela migracao).
+' Notação: Engenharia da Informação (pé de galinha). '*' (exibido como ●) = NOT NULL
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam linetype ortho
+skinparam roundcorner 6
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+skinparam package {
+  BackgroundColor<<inst>> #FFF7ED
+  BorderColor<<inst>> #C2410C
+  BackgroundColor<<public>> #EEF2FF
+  BorderColor<<public>> #4F46E5
+}
+hide circle
+hide empty members
+hide stereotype
+
+title DER (parte 3) – Acadly: pedidos de reserva, modelo preditivo, LGPD e auditoria (schema public)
+
+entity "solicitacao_reserva" as solicitacao_reserva {
+  * id : integer <<PK>>
+  --
+  * solicitante_id : uuid <<FK>>
+  * espaco_id : smallint <<FK>>
+  * inicio : timestamptz
+  * fim : timestamptz
+    motivo : text
+  * criada_em : timestamptz
+  ..
+  UK (solicitante_id, espaco_id, inicio)
+}
+entity "modelo_preditivo" as modelo_preditivo {
+  * id : smallint <<PK>>
+  --
+  * nome : text
+  * versao : text
+  * algoritmo : text
+  * variaveis : jsonb
+  * parametros : jsonb
+  * metricas : jsonb
+  * base_treino : text
+  * treinado_em : timestamptz
+  * ativo : boolean
+  ..
+  UK (nome, versao)
+  UK parcial (nome) where ativo
+}
+entity "predicao_risco" as predicao_risco {
+  * id : bigint <<PK>>
+  --
+  * usuario_id : uuid <<FK>>
+  * matricula_id : integer <<FK>>
+  * modelo_id : smallint <<FK>>
+  * variante : text
+  * probabilidade : numeric(5,4)
+  * nivel : text
+  * entradas : jsonb
+  * fatores : jsonb
+  * calculada_em : timestamptz
+}
+entity "solicitacao_lgpd" as solicitacao_lgpd {
+  * id : integer <<PK>>
+  --
+    usuario_id : uuid <<FK>>
+  * tipo : text
+    detalhes : text
+  * status : text
+  * criada_em : timestamptz
+    resolvida_em : timestamptz
+    resolvida_por : uuid <<FK>>
+}
+entity "log_auditoria" as log_auditoria {
+  * id : bigint <<PK>>
+  --
+    usuario_id : uuid <<FK>>
+  * acao : text
+  * entidade : text
+    entidade_id : text
+  * detalhes : jsonb
+  * criado_em : timestamptz
+}
+entity "usuario" as usuario #EEEEEE {
+  * id : uuid <<PK>>
+}
+entity "inst.espaco" as inst_espaco #EEEEEE {
+  * id : smallint <<PK>>
+}
+entity "inst.matricula" as inst_matricula #EEEEEE {
+  * id : integer <<PK>>
+}
+usuario ||--o{ solicitacao_reserva : solicitante_id
+inst_espaco ||--o{ solicitacao_reserva : espaco_id
+usuario ||--o{ predicao_risco : usuario_id
+inst_matricula ||--o{ predicao_risco : matricula_id
+modelo_preditivo ||--o{ predicao_risco : modelo_id
+usuario |o--o{ solicitacao_lgpd : usuario_id
+usuario |o--o{ solicitacao_lgpd : resolvida_por
+usuario |o--o{ log_auditoria : usuario_id
+note bottom of solicitacao_reserva
+  Só o pedido do professor. A decisão e a
+  ocupação oficial (inst.reserva_espaco)
+  ficam com a faculdade.
+end note
+note bottom of log_auditoria
+  Escrito só pelo gatilho app.auditar
+  (o papel acadly_app não insere).
+end note
+legend right
+  <b>Legenda</b>
+  PK = chave primária · FK = chave estrangeira
+  UK = valor único · ● = NOT NULL
+  gerada = coluna calculada pelo banco
+  ||  exatamente um · |o  zero ou um
+  }o  zero ou muitos
+  Tabelas inst.*: banco institucional representado
+  (o Acadly só tem SELECT; quem grava é a faculdade,
+  nesta demonstração o script server/seed.ts)
+  Entidades cinza: detalhadas em outra parte
+endlegend
+
+@enduml

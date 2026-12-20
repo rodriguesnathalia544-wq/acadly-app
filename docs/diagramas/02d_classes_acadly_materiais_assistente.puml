@@ -1,0 +1,93 @@
+@startuml
+' GERADO por docs/diagramas/ferramentas/gerar_classes.py: não edite à mão.
+' Fonte: db/001_banco_institucional.sql, db/002_banco_acadly.sql, db/003_funcoes.sql, db/004_seguranca.sql, db/005_autenticacao.sql e server/migracoes.ts.
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+  BackgroundColor<<inst>> #FFF7ED
+  BorderColor<<inst>> #C2410C
+}
+skinparam package {
+  BackgroundColor<<inst>> #FFFBF5
+  BorderColor<<inst>> #C2410C
+  BackgroundColor<<public>> #F8FAFF
+  BorderColor<<public>> #4F46E5
+}
+hide empty members
+hide <<public>> stereotype
+
+title Classes (parte 4) – Acadly (public): materiais e assistente
+
+package "Acadly (public)" <<public>> {
+class Material <<public>> {
+  + id : integer {id}
+  + titulo : text
+  + arquivo_nome : text [0..1]
+  + arquivo_tipo : TipoArquivo [0..1]
+  + arquivo_tamanho : integer [0..1]
+  + publicado_em : timestamptz
+}
+class ArquivoMaterial <<public>> {
+  + material_id : integer {id}
+  + conteudo : bytea
+  + sha256 : text
+}
+class TrechoMaterial <<public>> {
+  + id : integer {id}
+  + numero : smallint
+  + titulo : text
+  + texto : text
+  + ponto_prova : boolean {default false}
+  + pergunta : text [0..1]
+  + resposta : text [0..1]
+  ..
+  {unique (material_id, numero)}
+}
+class BaseConhecimento <<public>> {
+  + id : integer {id}
+  + categoria : text
+  + palavras_chave : text[]
+  + resposta : text
+  + ativo : boolean {default true}
+  + atualizado_em : timestamptz
+}
+class InteracaoAssistente <<public>> {
+  + id : bigint {id}
+  + canal : CanalAssistente
+  + pergunta : text
+  + resposta : text
+  + fontes : jsonb {default '[]'}
+  + criada_em : timestamptz
+}
+}
+class Turma <<inst>> #EEEEEE {
+}
+class Usuario <<public>> #EEEEEE {
+}
+Turma "1" -- "*" Material : turma >
+Usuario "0..1" -- "*" Material : autor >
+Material "1" -- "0..1" ArquivoMaterial : material >
+Material "1" -- "*" TrechoMaterial : material >
+Usuario "0..1" -- "*" BaseConhecimento : atualizado_por >
+Usuario "1" -- "*" InteracaoAssistente : usuario >
+Turma "0..1" -- "*" InteracaoAssistente : turma >
+legend right
+  <b>Leitura</b>
+  {id} = chave primária · [0..1] = aceita nulo
+  Chaves estrangeiras aparecem como associações
+  (multiplicidade igual ao NOT NULL / UNIQUE do SQL)
+  <<inst>> = banco institucional representado:
+  o Acadly só consulta (SELECT); quem grava é a faculdade
+  Classes cinza: detalhadas em outra parte
+endlegend
+
+@enduml

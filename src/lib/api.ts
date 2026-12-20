@@ -49,25 +49,30 @@ export const mensagemDeErro = (e: unknown) => (e instanceof Error ? e.message : 
 
 export type Papel = "estudante" | "professor" | "administrador";
 
-export type TurmaPublicavel = { id: number; disciplina: string; sigla: string; codigo: string; representante: boolean };
+/** Turma em que o professor publica avisos e materiais (as que leciona no cadastro da faculdade). */
+export type TurmaPublicavel = { id: number; disciplina: string; sigla: string; codigo: string };
 
+export type TipoLgpd = "acesso" | "correcao" | "exclusao" | "portabilidade";
+
+/** Conta logada. Nome, RA, curso, semestre e registro vêm do cadastro da faculdade (sem edição no Acadly). */
 export type Eu = {
   id: string;
   nome: string;
   email: string;
   papel: Papel;
+  criado_em: string;
   ra: string | null;
-  curso_id: number | null;
   curso: string | null;
   semestre_atual: number | null;
-  professor_validado: boolean;
+  registro: string | null;
   periodo: string | null;
   semana: number | null;
   semanas: number | null;
   pode_publicar_em: TurmaPublicavel[];
-  representante: boolean;
+  tipos_lgpd: TipoLgpd[];
 };
 
+/** Turma do período vigente, como está no cadastro da faculdade. */
 export type Turma = {
   id: number;
   disciplina: string;
@@ -77,7 +82,31 @@ export type Turma = {
   limite_faltas: number;
   total_aulas: number;
   professor: string | null;
-  representante: boolean;
-  codigo_convite: string | null;
+  materiais: number;
+  avisos: number;
   horarios: { dia: number; inicio: string; fim: string; sala: string }[];
 };
+
+/** Baixa um arquivo da API (ex.: planilha de dados, material da aula). */
+export async function baixarArquivo(caminho: string, nomePadrao: string) {
+  let resposta: Response;
+  try {
+    resposta = await fetch(`/api${caminho}`, { credentials: "same-origin" });
+  } catch {
+    throw new ErroApi(0, "Sem conexão com o servidor. Confira se o Acadly está rodando.");
+  }
+  if (!resposta.ok) {
+    if (resposta.status === 401) window.dispatchEvent(new Event(EVENTO_SESSAO_EXPIRADA));
+    const dados = await resposta.json().catch(() => null);
+    throw new ErroApi(resposta.status, dados?.erro ?? "Não foi possível baixar o arquivo.");
+  }
+  const nome = /filename\*=UTF-8''([^;]+)/.exec(resposta.headers.get("content-disposition") ?? "")?.[1];
+  const url = URL.createObjectURL(await resposta.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = nome ? decodeURIComponent(nome) : nomePadrao;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

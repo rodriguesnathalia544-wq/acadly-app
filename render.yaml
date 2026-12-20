@@ -34,6 +34,9 @@ services:
         generateValue: true
       - key: SEMEAR_DEMO
         value: "1"        # cria os dados de demonstração no primeiro início
+      - key: RECRIAR_BANCO_DEMO
+        value: "sim"      # se o banco foi criado por uma versão antiga do esquema (antes de 18/12), apaga e recria
+                          # o banco de DEMONSTRAÇÃO com os dados fictícios. Com o esquema atual, não faz nada.
       - key: MOSTRAR_CONTAS_DEMO
         value: "1"        # lista as contas na tela de login (sem a senha, se SENHA_DEMO for definida)
       - key: SENHA_DEMO

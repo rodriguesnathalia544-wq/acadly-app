@@ -42,8 +42,10 @@ export async function carregarModelo(banco: Banco): Promise<string | null> {
   return `${m.nome} ${m.versao}`;
 }
 
+// Uma linha da view vw_variaveis_modelo: faltas, reprovações e P1 vêm do banco
+// institucional; as horas de estudo vêm das sessões registradas no Acadly.
 type LinhaVariaveis = {
-  matricula_id: number; aluno_id: string; turma_id: number; disciplina: string; sigla: string; limite_faltas: number;
+  matricula_id: number; usuario_id: string; turma_id: number; disciplina: string; sigla: string; limite_faltas: number;
   faltas: number; horas_estudo_semana: number; reprovacoes_anteriores: number; nota_p1: number | null;
 };
 
@@ -83,15 +85,16 @@ export async function calcularRiscos(q: Consulta, opcoes: { notificar: boolean }
     const mudou = !ultima || ultima.modelo_id !== modeloId || !mesmaEntrada(ultima.entradas, entrada);
     if (mudou) {
       await q.query(
-        `insert into predicao_risco (matricula_id, modelo_id, variante, probabilidade, nivel, entradas, fatores)
-         values ($1, $2, $3, $4, $5, $6, $7)`,
-        [l.matricula_id, modeloId, r.modelo, r.probabilidade.toFixed(4), r.nivel, JSON.stringify(entrada), JSON.stringify(r.fatores)]);
+        `insert into predicao_risco (usuario_id, matricula_id, modelo_id, variante, probabilidade, nivel, entradas, fatores)
+         values ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [l.usuario_id, l.matricula_id, modeloId, r.modelo, r.probabilidade.toFixed(4), r.nivel, JSON.stringify(entrada), JSON.stringify(r.fatores)]);
       if (opcoes.notificar && r.nivel === "alto" && ultima?.nivel !== "alto") {
         await q.query(
           `insert into notificacao (usuario_id, tipo, titulo, mensagem, origem, referencia_id)
            values ($1, 'urgente', $2, $3, 'risco', $4)`,
-          [l.aluno_id, `Risco alto em ${l.disciplina}`,
-           `O modelo estima ${Math.round(r.probabilidade * 100)}% de chance de reprovação. Veja no Dashboard o que mais pesa e como reduzir.`,
+          [l.usuario_id, `Risco alto em ${l.disciplina}`,
+           `Pela estimativa do modelo, a chance de reprovação está em torno de ${Math.round(r.probabilidade * 100)}%. ` +
+           "É um alerta, não uma certeza: veja no Dashboard o que mais pesa e o que ainda dá para mudar.",
            l.turma_id]);
       }
     }

@@ -1,6 +1,6 @@
 // Início do estudante: aulas de hoje, próximas tarefas, alerta de risco e atalhos.
 import { Link } from "react-router";
-import { AlertTriangle, BarChart3, BookOpen, ChevronRight, GraduationCap, MapPin, MessageSquare, Star, Timer } from "lucide-react";
+import { AlertTriangle, BarChart3, BookOpen, Calendar, ChevronRight, GraduationCap, MessageSquare, Star, Timer } from "lucide-react";
 import type { Eu } from "@/lib/api";
 import { dataHora, prazoRelativo, primeiroNome } from "@/lib/formato";
 import { useDados } from "@/lib/usarDados";
@@ -47,7 +47,7 @@ export default function Inicio({ eu }: { eu: Eu }) {
           <AlertTriangle size={20} className="text-amber-700 flex-shrink-0" />
           <div className="flex-1 text-sm text-amber-900">
             <p className="font-bold">Atenção em {atencao.map((a) => a.sigla).join(", ")}</p>
-            <p className="text-xs mt-0.5">O modelo estima {Math.round(atencao[0].probabilidade * 100)}% de chance de reprovação em {atencao[0].disciplina}. Veja o que mais pesa no Dashboard.</p>
+            <p className="text-xs mt-0.5">Pela estimativa do modelo, a chance de reprovação em {atencao[0].disciplina} está em torno de {Math.round(atencao[0].probabilidade * 100)}%. É um alerta, não uma certeza: veja no Dashboard o que mais pesa.</p>
           </div>
           <ChevronRight size={18} className="text-amber-700" />
         </Link>
@@ -101,7 +101,7 @@ export default function Inicio({ eu }: { eu: Eu }) {
           <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center flex-shrink-0"><BarChart3 size={19} className="text-white" /></div>
           <div className="flex-1">
             <p className="text-white font-bold text-sm leading-tight">Meu Dashboard</p>
-            <p className="text-white/80 text-xs mt-0.5">Faltas, médias, risco de reprovação e resumos dos slides</p>
+            <p className="text-white/80 text-xs mt-0.5">Faltas e notas lançadas pela faculdade, risco estimado e resumos dos materiais</p>
           </div>
           <ChevronRight size={18} className="text-white/70" />
         </Link>
@@ -123,7 +123,7 @@ export default function Inicio({ eu }: { eu: Eu }) {
             { rotulo: "Assistente", icone: MessageSquare, cor: "bg-violet-100 text-violet-700", rota: "/assistente" },
             { rotulo: "Pomodoro", icone: Timer, cor: "bg-orange-100 text-orange-700", rota: "/tarefas" },
             { rotulo: "Horas", icone: GraduationCap, cor: "bg-emerald-100 text-emerald-700", rota: "/horas" },
-            { rotulo: "Reservas", icone: MapPin, cor: "bg-blue-100 text-blue-700", rota: "/reservas" },
+            { rotulo: "Agenda", icone: Calendar, cor: "bg-blue-100 text-blue-700", rota: "/agenda" },
           ].map((q) => (
             <Link key={q.rotulo} to={q.rota} className="flex flex-col items-center gap-1.5 group">
               <div className={cx("w-[52px] h-[52px] rounded-2xl flex items-center justify-center group-hover:scale-105 transition-transform", q.cor)}><q.icone size={22} /></div>

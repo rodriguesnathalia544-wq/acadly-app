@@ -1,6 +1,6 @@
 @startuml
-' Componentes: módulos do front-end, grupos de rotas da API, autenticação,
-' modelo de risco, assistente e banco com RLS. Fonte: server/app.ts, server/rotas/*.ts.
+' Componentes: telas do front-end, grupos de rotas da API, módulos de apoio e banco com os dois domínios.
+' Fonte: src/app/Shell.tsx, src/app/telas/*.tsx, server/app.ts, server/rotas/*.ts, server/*.ts, db/*.sql.
 skinparam shadowing false
 skinparam dpi 150
 skinparam defaultFontName Arial
@@ -11,66 +11,88 @@ skinparam ranksep 45
 title Diagrama de componentes – Arquitetura do Acadly
 
 package "Front-end (React + Vite, SPA responsiva)" as FE {
-  component "Login e cadastro" as F_LOGIN
-  component "Hub Acadêmico (Início),\nTarefas, Agenda, Alertas, Pomodoro" as F_ORG
-  component "Meu Dashboard\n(indicadores, notas, faltas, risco)" as F_DASH
-  component "Slides & IA e Pergunte\n(materiais e assistente)" as F_EST
-  component "Horas complementares,\nReservas e Contatos" as F_REC
-  component "Perfil e privacidade (LGPD)" as F_PERFIL
-  component "Área do professor" as F_PROF
-  component "Painel do administrador" as F_ADM
+  component "Entrar.tsx\n(login e cadastro)" as F_LOGIN
+  component "Shell.tsx\n(menu por papel)" as F_SHELL
+  component "Estudante: Início, Meu Dashboard,\nTarefas e Pomodoro, Assistente,\nHoras complementares, Minhas turmas" as F_EST
+  component "Comuns: Agenda, Alertas,\nGuia de contatos" as F_COMUM
+  component "Professor: Minhas turmas\n(materiais, avisos, agregados),\nReserva de espaços" as F_PROF
+  component "Administrador: Administração\n(Usuários, LGPD, Auditoria,\nBase do assistente)" as F_ADM
+  component "Perfil e privacidade\n(LGPD, exportar .xlsx)" as F_PERFIL
 }
 
-package "API (Node.js 20 + Express 5)" as API {
-  component "Better Auth\n/api/auth/*" as AUTH
-  component "Segurança e sessão\n(origem, JSON, cabeçalhos,\nusuário logado, papel)" as MW
+package "API (Node.js + Express 5)" as API {
+  component "Better Auth (auth.ts)\n/api/auth/*\ncadastro só com e-mail institucional" as AUTH
+  component "app.ts: cabeçalhos, origem, JSON,\ncarregarUsuario, exigirPapel\n(limite 15 MB só no envio de material)" as MW
   package "Grupos de rotas (server/rotas)" as ROTAS {
-    component "perfil.ts\n/eu, /turmas, /cursos" as R_PERFIL
+    component "perfil.ts\n/eu, /eu/dados, /eu/solicitacoes, /turmas" as R_PERFIL
     component "organizacao.ts\n/inicio, /tarefas, /estudo, /agenda,\n/alertas, /avisos, /notificacoes" as R_ORG
-    component "desempenho.ts\n/dashboard, /risco, /modelo,\n/notas, /faltas" as R_DES
-    component "estudos.ts\n/materiais, /assistente" as R_EST
-    component "recursos.ts\n/horas, /espacos,\n/reservas, /contatos" as R_REC
-    component "professor.ts\n/professor/*, /avaliacoes" as R_PROF
-    component "admin.ts\n/admin/*" as R_ADM
+    component "desempenho.ts\n/dashboard, /risco, /risco/simular,\n/modelo, /notas, /faltas (só consulta)" as R_DES
+    component "estudos.ts\n/materiais, /materiais/busca,\n/materiais/gerar, /assistente" as R_EST
+    component "recursos.ts\n/horas (consulta), /espacos,\n/reservas (solicitação), /contatos" as R_REC
+    component "professor.ts\n/professor/turmas, agregados,\n/professor/materiais" as R_PROF
+    component "admin.ts\n/admin/usuarios, /admin/base,\n/admin/lgpd, /admin/auditoria" as R_ADM
   }
   component "risco.ts\n(calcularRiscos, simular)" as RISCO
-  component "modeloRisco.ts\n(regressão logística\nexportada do notebook)" as MODELO
-  component "assistente.ts\n(regras + busca, sem LLM)" as ASSIST
+  component "modeloRisco.ts\n(regressão logística v2026.12.2\nexportada do notebook)" as MODELO
+  component "assistente.ts\n(regras e busca, com fonte;\nsem IA generativa)" as ASSIST
+  component "extracao.ts\n(confere o arquivo;\nextrai trechos)" as EXTR
+  component "compat.ts\n(Iterator e Promise.withResolvers\npara o pdf.js no Node 20)" as COMPAT
+  component "exportacao.ts + xlsx.ts\n(planilha .xlsx dos próprios dados)" as EXPORT
   component "banco.ts\nsistema() / comoUsuario()" as BANCO
+  component "migracoes.ts\n(db/NNN_*.sql; BancoDesatualizado)" as MIGR
+  component "seed.ts\n(dados fictícios: faz o papel\nda faculdade no inst)" as SEED
   component "util.ts\n(validação; erro do banco → HTTP)" as UTIL
 }
 
-database "PostgreSQL (PGlite local ou gerenciado)" as DB {
-  component "Tabelas do domínio\n(schema public)" as TAB
-  component "Funções app.*\n(usuario_atual, pode_ensinar,\nentrar_na_turma, agregados_turma...)" as FUN
+package "Bibliotecas de terceiros" as LIB {
+  component "unpdf (pdf.js)" as UNPDF
+  component "fflate (zip)" as FFLATE
+}
+
+database "PostgreSQL (PGlite local ou Render PostgreSQL)" as DB {
+  component "schema inst\nbanco institucional representado\n(18 tabelas, só SELECT para acadly_app)" as INST
+  component "schema public\nbanco do Acadly (22 tabelas)" as PUB
+  component "schema app\nfunções (usuario_atual, pode_ensinar,\nturmas_visiveis, agregados_turma...)" as FUN
   component "Políticas RLS\n(papel acadly_app)" as RLS
   component "View vw_variaveis_modelo\n(security_invoker)" as VIEW
   component "Gatilhos\n(auditar, proteger_usuario)" as TRG
-  component "Tabelas auth_*\n(fora do acadly_app)" as TAUTH
+  component "Tabelas auth_* e migracao\n(fora do acadly_app)" as TAUTH
 }
 
-FE --> MW : HTTP JSON /api\n(cookie de sessão)
-F_LOGIN -[hidden]right- F_ORG
-F_ORG -[hidden]right- F_DASH
-F_DASH -[hidden]right- F_EST
-F_REC -[hidden]right- F_PERFIL
-F_PERFIL -[hidden]right- F_PROF
+F_LOGIN -[hidden]right- F_SHELL
+F_SHELL -[hidden]right- F_EST
+F_COMUM -[hidden]right- F_PROF
 F_PROF -[hidden]right- F_ADM
-F_LOGIN -[hidden]down- F_REC
+F_ADM -[hidden]right- F_PERFIL
+F_LOGIN -[hidden]down- F_COMUM
+
 F_LOGIN ..> AUTH : sign-up, sign-in,\nsign-out, get-session
+FE --> MW : HTTP JSON /api\n(cookie de sessão)
 MW --> AUTH : getSession()
-MW --> ROTAS : usuário logado\n(req.usuario)
+MW --> ROTAS : req.usuario
 R_DES --> RISCO
 RISCO --> MODELO
 R_EST --> ASSIST
+R_PROF --> EXTR
+EXTR --> COMPAT
+EXTR --> UNPDF
+EXTR --> FFLATE
+R_PERFIL --> EXPORT
+EXPORT --> FFLATE
 ROTAS --> BANCO : emNomeDoUsuario()
 RISCO --> BANCO
 ASSIST --> BANCO
+EXPORT --> BANCO
 ROTAS ..> UTIL
+MIGR --> TAUTH : aplica db/001–005\ne grava migracao (dono do banco)
+SEED --> INST : grava dados fictícios\n(dono do banco)
 AUTH --> TAUTH : Kysely (dono do banco)
+AUTH --> INST : localizarVinculo\n(e-mail institucional)
 BANCO --> RLS : SET LOCAL ROLE acadly_app\n+ app.usuario_id
-RLS --> TAB
+RLS --> INST : só leitura
+RLS --> PUB : leitura e escrita filtradas
 RLS ..> FUN : usa
-VIEW --> TAB
-TRG --> TAB
+VIEW --> INST
+VIEW --> PUB
+TRG --> PUB
 @enduml

@@ -12,7 +12,7 @@ O Acadly avisa o aluno quando ele corre risco de reprovar em uma disciplina, a t
 
 **Definição do alvo.** O Acadly usa 6,0 como média mínima de aprovação em todas as telas (por exemplo, "precisa de X nas avaliações que faltam para fechar 6,0"), e os dados de demonstração marcam uma disciplina como reprovada quando a média final fica abaixo de 6. Por coerência, o modelo prevê **reprovação = nota final abaixo de 6,0**, que no conjunto de dados (escala de 0 a 20) corresponde a **G3 < 12**. O corte é uma constante do notebook (`NOTA_CORTE_20`), para que possa ser ajustado ao critério de outra instituição. O critério oficial das escolas portuguesas de origem dos dados é 10 em 20; com ele, a taxa de reprovação seria de 17,9 %, contra 48,5 % com o corte de 12.
 
-Por exigência de minimização de dados (LGPD, art. 6.º, III), o app usa apenas quatro informações por aluno e disciplina: faltas, horas de estudo por semana (registradas no Pomodoro), reprovações anteriores e, quando existe, a nota da P1. Daí as duas variantes do modelo:
+Por exigência de minimização de dados (LGPD, art. 6.º, III), o app usa apenas quatro informações por aluno e disciplina: faltas, horas de estudo por semana, reprovações anteriores e, quando existe, a nota da P1. As faltas, as reprovações anteriores e a nota da P1 são lidas do sistema acadêmico da faculdade (no protótipo, o banco institucional representado, que o Acadly só consulta); as horas de estudo vêm das sessões que o próprio estudante registra no Pomodoro do Acadly. Daí as duas variantes do modelo:
 
 - **Variante A** (início do semestre, antes da P1);
 - **Variante B** (depois da P1, com a nota da P1).
@@ -230,6 +230,10 @@ Exemplos (saída de `preverRisco`):
 | 4 faltas, 2 h/semana, 0 reprovações, sem P1 | A | 46,3 % | médio |
 | 10 faltas, 1 h/semana, 2 reprovações, P1 = 3,0 | B | 99,96 % | alto |
 
+**De onde vêm as entradas.** A view `vw_variaveis_modelo` monta uma linha por matrícula em curso de quem usa o Acadly: soma as faltas lançadas pela faculdade (`inst.falta`), conta as reprovações em períodos anteriores (`inst.matricula`), pega a nota da primeira prova da turma (`inst.nota`) e calcula a média semanal de horas de estudo a partir de `sessao_estudo`. A view respeita a segurança por linha de quem consulta, então cada estudante só calcula o próprio risco. Quando a faculdade lança uma falta ou uma nota (ou o estudante registra horas), a próxima abertura do Dashboard recalcula o risco; a API grava uma nova linha em `predicao_risco` (com o usuário, a matrícula e a versão do modelo) só quando as entradas mudaram, e avisa o estudante quando o nível passa a alto. O teste CT007 (`tests/api.test.ts`) confere esse caminho.
+
+**Estado do modelo nesta versão.** O modelo já foi definido, treinado e avaliado nas etapas anteriores; nesta versão ele foi **validado e documentado**: paridade entre o TypeScript e o scikit-learn, métricas por grupo e explicação em linguagem simples na tela, sempre como estimativa e não como certeza. O treino e todas as métricas usam somente os dados reais e públicos do UCI. A base fictícia da faculdade serve apenas para a demonstração e não entrou no treino nem nas métricas.
+
 **Quem vê o quê.** O aluno vê apenas o próprio risco, por disciplina, com os fatores. O professor vê somente agregados da turma (por exemplo, quantos alunos estão em cada nível) e apenas para turmas com 5 alunos ou mais, para que não seja possível identificar um aluno pelo agregado. O objeto `MODELO` (parâmetros, versão e métricas) é gravado junto das previsões, o que permite saber qual versão do modelo gerou cada resultado.
 
 ## 8. Limitações
@@ -241,7 +245,7 @@ Exemplos (saída de `preverRisco`):
 - **Seleção feita nos mesmos dados.** A seleção de variáveis usou a mesma base da avaliação; com apenas uma variável removida e diferença desprezível, o otimismo resultante é pequeno, mas existe.
 - **Abandono não modelado.** A exclusão dos registros com G3 = 0 deixa de fora alunos que não fizeram a avaliação final.
 - **Poder limitado da variante A.** Sem nota, a ROC-AUC é 0,71 e metade dos alunos fica em "médio" no início do semestre.
-- **Dados de demonstração.** Os alunos e as notas exibidos na versão de demonstração do Acadly são sintéticos; nenhuma métrica deste capítulo foi calculada com dados do app.
+- **Dados de demonstração.** Os alunos, as notas e as faltas exibidos na versão de demonstração do Acadly vêm de um banco institucional fictício que representa o sistema da faculdade; nenhuma métrica deste capítulo foi calculada com esses dados.
 - **Tamanho da base.** São 991 registros e 481 reprovações; os desvios-padrão entre dobras (até 0,045 de ROC-AUC na variante A) mostram a incerteza.
 
 Trabalho futuro: recalibrar e revalidar o modelo com dados reais (com consentimento) do Acadly, usando o critério de aprovação da instituição, e monitorar as métricas por grupo a cada versão.

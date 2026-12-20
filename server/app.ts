@@ -1,16 +1,16 @@
 // Monta a API (Express 5). Toda rota de dados exige login; cada consulta roda
 // em nome do usuário logado e as políticas de RLS do banco decidem o que ele vê.
-import express from "express";
+import express, { type RequestHandler } from "express";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import type { Banco } from "./banco";
-import { origensConfiaveis, type Auth } from "./auth";
+import { origensConfiaveis, vincularConta, type Auth } from "./auth";
 import { falha, tratarErro } from "./util";
-import { CONTAS_DEMO, SENHA_DEMO } from "./seed";
+import { CONTAS_DEMO, EMAILS_CADASTRO_TESTE, SENHA_DEMO } from "./seed";
 import { modeloDisponivel } from "./risco";
-import type { UsuarioSessao } from "./rotas/comum";
+import { exigirPapel, type UsuarioSessao } from "./rotas/comum";
 import { rotasPerfil } from "./rotas/perfil";
 import { rotasOrganizacao } from "./rotas/organizacao";
 import { rotasDesempenho } from "./rotas/desempenho";
@@ -20,6 +20,7 @@ import { rotasProfessor } from "./rotas/professor";
 import { rotasAdmin } from "./rotas/admin";
 
 const raiz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const COLUNAS_USUARIO = "id, nome, email, papel, ativo, auth_id, aluno_id, docente_id";
 
 type Opcoes = {
   banco: Banco;
@@ -53,18 +54,44 @@ export function criarApp(o: Opcoes) {
   });
   app.all("/api/auth/*splat", toNodeHandler(o.auth));
 
-  app.use("/api", express.json({ limit: "300kb" }));
-
   // Pedidos que mudam dados só são aceitos vindos do próprio site e em JSON
   // (camada extra contra CSRF, além do cookie SameSite=Lax).
   const origens = new Set(origensConfiaveis(o.urlPublica));
-  app.use("/api", (req, _res, next) => {
+  const verificarOrigem: RequestHandler = (req, _res, next) => {
     if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
     const origem = req.get("origin");
     if (origem && !origens.has(origem)) falha(403, "Origem não permitida.");
     if (Number(req.get("content-length") ?? 0) > 0 && !req.is("application/json")) falha(415, "Envie os dados em JSON.");
     next();
-  });
+  };
+
+  // Sessão válida → conta do Acadly. Um login sem conta (ex.: cadastro
+  // interrompido) é ligado agora, se o e-mail estiver no cadastro da faculdade.
+  const carregarUsuario: RequestHandler = async (req, _res, next) => {
+    if (req.usuario) return next();
+    const sessao = await o.auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
+    if (!sessao) falha(401, "Faça login para continuar.");
+    const authId = sessao!.user.id;
+    const buscar = async () => (await o.banco.sistema((q) =>
+      q.query<UsuarioSessao>(`select ${COLUNAS_USUARIO} from usuario where auth_id = $1`, [authId]))).rows[0];
+    let usuario = await buscar();
+    if (!usuario && await o.banco.sistema((q) => vincularConta(q, String(sessao!.user.email).toLowerCase(), authId))) {
+      usuario = await buscar();
+    }
+    if (!usuario) falha(403, "Este login não está ligado a um estudante ou professor da faculdade. Fale com o administrador do Acadly.");
+    if (!usuario.ativo) falha(403, "Sua conta está desativada. Fale com o administrador do Acadly.");
+    req.usuario = usuario;
+    next();
+  };
+
+  // Envio de material pelo professor: o arquivo vem em base64 no JSON, então o
+  // limite desta rota é maior. O corpo só é lido depois de conferir origem,
+  // sessão e perfil, para ninguém sem login mandar 15 MB à API.
+  app.post("/api/professor/materiais", verificarOrigem, carregarUsuario, exigirPapel("professor"),
+    express.json({ limit: "15mb" }));
+
+  app.use("/api", express.json({ limit: "300kb" }));
+  app.use("/api", verificarOrigem);
 
   app.get("/api/saude", async (_req, res) => {
     const ok = await o.banco.sistema((q) => q.query("select 1")).then(() => true, () => false);
@@ -73,32 +100,18 @@ export function criarApp(o: Opcoes) {
 
   // Contas de demonstração na tela de login. Com uma SENHA_DEMO própria (link público),
   // a lista aparece sem a senha, que o grupo passa só para quem deve entrar.
+  // Os e-mails de cadastro são alunos fictícios da faculdade que ainda não têm conta.
   app.get("/api/demo", (_req, res) => {
-    if (!o.mostrarContasDemo) return res.json({ contas: [] });
+    if (!o.mostrarContasDemo) return res.json({ contas: [], cadastro_teste: [] });
     res.json({
       senha: process.env.SENHA_DEMO ? undefined : SENHA_DEMO,
       contas: CONTAS_DEMO.map(({ email, nome, descricao }) => ({ email, nome, descricao })),
+      cadastro_teste: EMAILS_CADASTRO_TESTE,
     });
   });
 
   // A partir daqui, só com sessão válida.
-  app.use("/api", async (req, _res, next) => {
-    const sessao = await o.auth.api.getSession({ headers: fromNodeHeaders(req.headers) });
-    if (!sessao) falha(401, "Faça login para continuar.");
-    const colunas = "id, nome, email, papel, professor_validado, ativo, auth_id";
-    let usuario = (await o.banco.sistema((q) =>
-      q.query<UsuarioSessao>(`select ${colunas} from usuario where auth_id = $1`, [sessao!.user.id]))).rows[0];
-    if (!usuario) {
-      // Conta criada antes do perfil existir: cria agora como estudante.
-      usuario = (await o.banco.sistema((q) => q.query<UsuarioSessao>(
-        `insert into usuario (nome, email, papel, auth_id) values ($1, lower($2), 'estudante', $3)
-         on conflict do nothing returning ${colunas}`, [sessao!.user.name, sessao!.user.email, sessao!.user.id]))).rows[0];
-      if (!usuario) falha(409, "Este e-mail já tem um perfil no Acadly ligado a outra conta. Fale com o administrador.");
-    }
-    if (!usuario.ativo) falha(403, "Sua conta está desativada. Fale com o administrador do Acadly.");
-    req.usuario = usuario;
-    next();
-  });
+  app.use("/api", carregarUsuario);
 
   const rotas = express.Router();
   const ctx = { banco: o.banco };

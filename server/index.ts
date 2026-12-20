@@ -7,7 +7,7 @@
 // API saem pela mesma porta (PORT, padrão 3000). O endereço padrão continua sendo
 // 127.0.0.1; numa plataforma de hospedagem defina HOST=0.0.0.0 (veja o README).
 import { abrirBanco } from "./banco";
-import { migrar } from "./migracoes";
+import { BancoDesatualizado, migrar } from "./migracoes";
 import { criarAuth } from "./auth";
 import { precisaSemear, semear } from "./seed";
 import { carregarModelo, recalcularTodos } from "./risco";
@@ -73,6 +73,7 @@ async function iniciar() {
 }
 
 iniciar().catch((e) => {
-  console.error("[api] não foi possível iniciar:", e);
+  if (e instanceof BancoDesatualizado) console.error(`[banco] ${e.message}`);
+  else console.error("[api] não foi possível iniciar:", e);
   process.exit(1);
 });

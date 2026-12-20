@@ -1,0 +1,248 @@
+@startuml
+' GERADO por docs/diagramas/ferramentas/gerar_der.py: não edite à mão.
+' Fonte: db/001_banco_institucional.sql, db/002_banco_acadly.sql, db/003_funcoes.sql, db/004_seguranca.sql, db/005_autenticacao.sql e server/migracoes.ts (tabela migracao).
+' Notação: Engenharia da Informação (pé de galinha). '*' (exibido como ●) = NOT NULL
+skinparam shadowing false
+skinparam dpi 150
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam linetype ortho
+skinparam roundcorner 6
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #4F46E5
+  ArrowColor #475569
+}
+skinparam package {
+  BackgroundColor<<inst>> #FFF7ED
+  BorderColor<<inst>> #C2410C
+  BackgroundColor<<public>> #EEF2FF
+  BorderColor<<public>> #4F46E5
+}
+hide circle
+hide empty members
+hide stereotype
+
+title DER (parte 1) – Banco institucional representado (schema inst, só leitura para o Acadly)
+
+entity "inst.instituicao" as inst_instituicao {
+  * id : smallint <<PK>>
+  --
+  * nome : text
+  * sigla : text <<UK>>
+}
+entity "inst.curso" as inst_curso {
+  * id : smallint <<PK>>
+  --
+  * instituicao_id : smallint <<FK>>
+  * nome : text
+  * sigla : text
+  * total_semestres : smallint
+  * horas_complementares_exigidas : smallint
+  ..
+  UK (instituicao_id, sigla)
+}
+entity "inst.periodo_letivo" as inst_periodo_letivo {
+  * id : smallint <<PK>>
+  --
+  * codigo : text <<UK>>
+  * inicio : date
+  * fim : date
+  * semanas : smallint
+}
+entity "inst.aluno" as inst_aluno {
+  * id : integer <<PK>>
+  --
+  * ra : text <<UK>>
+  * nome : text
+  * email_institucional : text <<UK>>
+  * curso_id : smallint <<FK>>
+    semestre_atual : smallint
+  * situacao : text
+}
+entity "inst.docente" as inst_docente {
+  * id : integer <<PK>>
+  --
+  * registro : text <<UK>>
+  * nome : text
+  * email_institucional : text <<UK>>
+  * ativo : boolean
+}
+entity "inst.disciplina" as inst_disciplina {
+  * id : smallint <<PK>>
+  --
+  * curso_id : smallint <<FK>>
+  * codigo : text <<UK>>
+  * nome : text
+  * sigla : text
+    semestre_sugerido : smallint
+  * total_aulas : smallint
+    limite_faltas : smallint <<gerada>>
+    anterior_id : smallint <<FK>>
+}
+entity "inst.turma" as inst_turma {
+  * id : integer <<PK>>
+  --
+  * disciplina_id : smallint <<FK>>
+  * periodo_id : smallint <<FK>>
+  * codigo : text
+  * turno : text
+    docente_id : integer <<FK>>
+  ..
+  UK (disciplina_id, periodo_id, codigo)
+}
+entity "inst.matricula" as inst_matricula {
+  * id : integer <<PK>>
+  --
+  * aluno_id : integer <<FK>>
+  * turma_id : integer <<FK>>
+  * situacao : text
+    media_final : numeric(4,2)
+  ..
+  UK (aluno_id, turma_id)
+}
+entity "inst.horario_aula" as inst_horario_aula {
+  * id : integer <<PK>>
+  --
+  * turma_id : integer <<FK>>
+  * dia_semana : smallint
+  * inicio : time
+  * fim : time
+  * sala : text
+}
+entity "inst.avaliacao" as inst_avaliacao {
+  * id : integer <<PK>>
+  --
+  * turma_id : integer <<FK>>
+  * titulo : text
+  * tipo : text
+    data : date
+  * peso : numeric(4,2)
+    sala : text
+  ..
+  UK (turma_id, titulo)
+}
+entity "inst.nota" as inst_nota {
+  * id : integer <<PK>>
+  --
+  * avaliacao_id : integer <<FK>>
+  * matricula_id : integer <<FK>>
+  * valor : numeric(4,2)
+  * lancada_em : timestamptz
+  ..
+  UK (avaliacao_id, matricula_id)
+}
+entity "inst.falta" as inst_falta {
+  * id : integer <<PK>>
+  --
+  * matricula_id : integer <<FK>>
+  * data : date
+  * quantidade : smallint
+  * justificada : boolean
+  * lancada_em : timestamptz
+  ..
+  UK (matricula_id, data)
+}
+entity "inst.categoria_atividade" as inst_categoria_atividade {
+  * id : smallint <<PK>>
+  --
+  * nome : text <<UK>>
+  * meta_horas : smallint
+  * cor : text
+}
+entity "inst.atividade_complementar" as inst_atividade_complementar {
+  * id : integer <<PK>>
+  --
+  * aluno_id : integer <<FK>>
+  * categoria_id : smallint <<FK>>
+  * descricao : text
+  * horas : numeric(5,1)
+  * data : date
+}
+entity "inst.evento" as inst_evento {
+  * id : integer <<PK>>
+  --
+  * titulo : text
+  * tipo : text
+  * inicio : timestamptz
+    fim : timestamptz
+    local : text
+    turma_id : integer <<FK>>
+    avaliacao_id : integer <<FK>>
+}
+entity "inst.espaco" as inst_espaco {
+  * id : smallint <<PK>>
+  --
+  * nome : text <<UK>>
+  * tipo : text
+  * capacidade : smallint
+    bloco : text
+  * abre : time
+  * fecha : time
+  * ativo : boolean
+}
+entity "inst.reserva_espaco" as inst_reserva_espaco {
+  * id : integer <<PK>>
+  --
+  * espaco_id : smallint <<FK>>
+  * inicio : timestamptz
+  * fim : timestamptz
+    finalidade : text
+  ..
+  EXCLUDE reserva_sem_conflito
+  (espaco_id =, tstzrange(inicio, fim) &&)
+}
+entity "inst.contato" as inst_contato {
+  * id : smallint <<PK>>
+  --
+  * nome : text
+  * setor : text
+    telefone : text
+    ramal : text
+    email : text
+    horario : text
+  * ativo : boolean
+}
+inst_instituicao ||--o{ inst_curso : instituicao_id
+inst_curso ||--o{ inst_aluno : curso_id
+inst_curso ||--o{ inst_disciplina : curso_id
+inst_disciplina |o--o{ inst_disciplina : anterior_id
+inst_disciplina ||--o{ inst_turma : disciplina_id
+inst_periodo_letivo ||--o{ inst_turma : periodo_id
+inst_docente |o--o{ inst_turma : docente_id
+inst_aluno ||--o{ inst_matricula : aluno_id
+inst_turma ||--o{ inst_matricula : turma_id
+inst_turma ||--o{ inst_horario_aula : turma_id
+inst_turma ||--o{ inst_avaliacao : turma_id
+inst_avaliacao ||--o{ inst_nota : avaliacao_id
+inst_matricula ||--o{ inst_nota : matricula_id
+inst_matricula ||--o{ inst_falta : matricula_id
+inst_aluno ||--o{ inst_atividade_complementar : aluno_id
+inst_categoria_atividade ||--o{ inst_atividade_complementar : categoria_id
+inst_turma |o--o{ inst_evento : turma_id
+inst_avaliacao |o--o{ inst_evento : avaliacao_id
+inst_espaco ||--o{ inst_reserva_espaco : espaco_id
+note top of inst_reserva_espaco
+  Ocupação oficial dos espaços.
+  A restrição reserva_sem_conflito impede
+  duas reservas no mesmo espaço e horário.
+  O Acadly só consulta.
+end note
+note bottom of inst_aluno
+  O e-mail institucional liga a conta
+  do Acadly (usuario.aluno_id) ao cadastro.
+end note
+legend right
+  <b>Legenda</b>
+  PK = chave primária · FK = chave estrangeira
+  UK = valor único · ● = NOT NULL
+  gerada = coluna calculada pelo banco
+  ||  exatamente um · |o  zero ou um
+  }o  zero ou muitos
+  Tabelas inst.*: banco institucional representado
+  (o Acadly só tem SELECT; quem grava é a faculdade,
+  nesta demonstração o script server/seed.ts)
+  Entidades cinza: detalhadas em outra parte
+endlegend
+
+@enduml
