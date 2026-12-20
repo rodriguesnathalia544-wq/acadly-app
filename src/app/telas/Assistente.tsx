@@ -1,6 +1,7 @@
-// Assistente acadêmico: responde com os dados do próprio estudante, os avisos da
-// turma, a base de conhecimento da plataforma e os slides dos professores.
-// Cada resposta mostra de onde veio a informação.
+// Assistente acadêmico (regras e busca, sem IA generativa): responde com os dados
+// do próprio estudante no sistema da faculdade, os avisos da turma, a base de
+// conhecimento da plataforma e os materiais dos professores. Cada resposta
+// mostra de onde veio a informação.
 import { useEffect, useRef, useState } from "react";
 import { BookMarked, Database, Megaphone, MessageSquare, Send } from "lucide-react";
 import { api, mensagemDeErro, type Eu } from "@/lib/api";
@@ -13,7 +14,7 @@ export type Mensagem = { autor: "eu" | "bot"; texto: string; fontes?: Fonte[] };
 const SUGESTOES = ["Quais minhas aulas hoje?", "Próximas provas", "Quantas faltas eu tenho?", "Estou em risco?", "Horas complementares", "O que é deadlock?", "Como pago o boleto?"];
 
 const iconeFonte = { dados: Database, base: BookMarked, material: BookMarked, aviso: Megaphone };
-const rotuloFonte = { dados: "Seus dados", base: "Base da plataforma", material: "Slides", aviso: "Aviso da turma" };
+const rotuloFonte = { dados: "Seus dados", base: "Base da plataforma", material: "Material", aviso: "Aviso da turma" };
 
 export function ChipsFontes({ fontes }: { fontes?: Fonte[] }) {
   if (!fontes?.length) return null;
@@ -103,7 +104,7 @@ export function Conversa({ canal, inicial, altura = "h-[calc(100dvh-330px)] md:h
 export default function Assistente({ eu }: { eu: Eu }) {
   const [inicial, setInicial] = useState<Mensagem[]>([]);
   useEffect(() => {
-    const saudacao: Mensagem = { autor: "bot", texto: `👋 Olá, ${primeiroNome(eu.nome)}! Respondo com os seus dados no Acadly, os avisos da turma, a base da plataforma e os slides dos professores. Sempre digo de onde veio a resposta.` };
+    const saudacao: Mensagem = { autor: "bot", texto: `👋 Olá, ${primeiroNome(eu.nome)}! Respondo com os seus dados da faculdade, os avisos da turma, a base da plataforma e os materiais dos professores. Sempre digo de onde veio a resposta.` };
     api.get<{ pergunta: string; resposta: string; fontes: Fonte[] }[]>("/assistente/historico")
       .then((h) => setInicial([saudacao, ...h.flatMap((x) => [{ autor: "eu", texto: x.pergunta } as Mensagem, { autor: "bot", texto: x.resposta, fontes: x.fontes } as Mensagem])]))
       .catch(() => setInicial([saudacao]));
@@ -111,7 +112,7 @@ export default function Assistente({ eu }: { eu: Eu }) {
   return (
     <div className="max-w-3xl mx-auto">
       <Conversa canal="chatbot" inicial={inicial} />
-      <p className="text-[11px] text-slate-600 mt-2 text-center">O assistente não usa IA generativa: ele busca a resposta nos seus registros e nos conteúdos publicados no Acadly.</p>
+      <p className="text-[11px] text-slate-600 mt-2 text-center">O assistente não usa IA generativa: ele busca a resposta nos seus dados da faculdade e nos conteúdos publicados no Acadly.</p>
     </div>
   );
 }

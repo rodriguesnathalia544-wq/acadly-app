@@ -1,21 +1,22 @@
 // Meu Dashboard: ciência de dados só para o estudante. Compara este período com
 // o anterior, mostra o risco de reprovação estimado pelo modelo treinado (ml/),
-// simula "e se eu..." e gera resumos a partir dos slides dos professores.
+// simula "e se eu..." e monta resumos a partir dos materiais dos professores.
+// Notas e faltas são lançadas pela faculdade: aqui só aparecem, sem edição.
 import { useEffect, useMemo, useState } from "react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import {
-  AlertTriangle, ArrowDownRight, ArrowUpRight, BookMarked, Brain, Check, CheckCircle2, Clock, Download, FileStack, FileText, Flame,
-  Info, Layers, Plus, Search, ShieldCheck, Sparkles, Target, Trash2, TrendingDown, TrendingUp,
+  AlertTriangle, ArrowDownRight, ArrowUpRight, BookMarked, Brain, Check, CheckCircle2, Clock, Download, FileDown, FileStack, FileText, Flame,
+  Info, Layers, ListChecks, Search, ShieldCheck, Sparkles, Target, TrendingDown, TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
-import { api, mensagemDeErro, type Eu } from "@/lib/api";
-import { diaMes, hojeISO, iniciais, num, pct } from "@/lib/formato";
+import { api, baixarArquivo, mensagemDeErro, type Eu } from "@/lib/api";
+import { dataHora, diaMes, iniciais, num, pct } from "@/lib/formato";
 import { useDados } from "@/lib/usarDados";
 import { MODELO, preverRisco, type ResultadoRisco } from "@/shared/modeloRisco";
 import { Conversa, type Mensagem } from "./Assistente";
-import { Abas, Barra, Botao, Campo, Card, Carregando, corNivel, cx, ErroCaixa, Janela, rotuloNivel, Selecao, Selo, Vazio } from "../ui";
+import { Abas, Barra, Botao, Card, Carregando, corNivel, cx, ErroCaixa, Janela, rotuloNivel, Selo, Vazio } from "../ui";
 
 // ─── Tipos da API ─────────────────────────────────────────────────────────────
 
@@ -24,7 +25,7 @@ type Disciplina = {
   media: number | null; media_ant: number | null; horas_semana: number; nota_necessaria: number | null;
 };
 type DadosDashboard = {
-  vazio?: boolean; hoje: string; media_minima: number;
+  vazio?: boolean; hoje: string; media_minima: number; atualizado_pela_faculdade_em: string | null;
   periodo: { codigo: string; semana: number; semanas: number };
   periodo_anterior: { codigo: string; semanas: number } | null;
   disciplinas: Disciplina[];
@@ -58,7 +59,7 @@ export default function Dashboard({ eu }: { eu: Eu }) {
   if (painel.erro || !painel.dados) return <ErroCaixa erro={painel.erro ?? "Sem dados."} tentar={painel.recarregar} />;
   const d = painel.dados;
   if (d.vazio || d.disciplinas.length === 0) {
-    return <Card><Vazio titulo="Ainda não há dados para o seu painel" texto="Entre numa turma em Minhas turmas e registre suas faltas e notas para o Dashboard começar a comparar." /></Card>;
+    return <Card><Vazio titulo="Ainda não há dados para o seu painel" texto="Não encontramos matrículas suas neste período no cadastro da faculdade. Se isso estiver errado, procure a Secretaria Acadêmica." /></Card>;
   }
 
   return (
@@ -81,14 +82,16 @@ export default function Dashboard({ eu }: { eu: Eu }) {
 
       <Abas abas={ABAS} atual={aba} aoMudar={setAba} />
 
-      {aba === "geral" && <VisaoGeral d={d} aoMudar={recarregarTudo} />}
-      {aba === "freq" && <Frequencia d={d} aoMudar={recarregarTudo} />}
+      {aba === "geral" && <VisaoGeral d={d} />}
+      {aba === "freq" && <Frequencia d={d} />}
       {aba === "risco" && <Risco estado={risco} d={d} />}
       {aba === "slides" && <Slides />}
       {aba === "ia" && <Pergunte nome={eu.nome} />}
 
-      <p className="text-[11px] text-slate-600 text-center flex items-center justify-center gap-1">
-        <Clock size={11} /> Dados que você registrou no Acadly · atualizado agora
+      <p className="text-[11px] text-slate-600 text-center flex items-center justify-center gap-1 flex-wrap">
+        <Clock size={11} /> Notas e faltas lançadas pela faculdade
+        {d.atualizado_pela_faculdade_em ? ` (último lançamento ${dataHora(d.atualizado_pela_faculdade_em)})` : ""} · horas de estudo registradas por você no Acadly
+        <button onClick={recarregarTudo} className="text-[11px] font-semibold text-indigo-700 underline underline-offset-2">atualizar</button>
       </p>
     </div>
   );
@@ -111,7 +114,7 @@ function Kpi({ rotulo, valor, delta, bom, icone: Icone }: { rotulo: string; valo
   );
 }
 
-function VisaoGeral({ d, aoMudar }: { d: DadosDashboard; aoMudar: () => void }) {
+function VisaoGeral({ d }: { d: DadosDashboard }) {
   const [notas, setNotas] = useState(false);
   const k = d.kpis;
   const ant = d.periodo_anterior?.codigo ?? "anterior";
@@ -159,7 +162,7 @@ function VisaoGeral({ d, aoMudar }: { d: DadosDashboard; aoMudar: () => void }) 
         <Card className="p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="font-bold text-slate-800 text-sm">Média por disciplina</h3>
-            <Botao tamanho="sm" variante="secundario" onClick={() => setNotas(true)}><Plus size={12} /> Registrar nota</Botao>
+            <Botao tamanho="sm" variante="secundario" onClick={() => setNotas(true)}><ListChecks size={12} /> Ver notas lançadas</Botao>
           </div>
           <div className="space-y-3">
             {d.disciplinas.map((x) => {
@@ -189,55 +192,43 @@ function VisaoGeral({ d, aoMudar }: { d: DadosDashboard; aoMudar: () => void }) 
           <p className="text-[11px] text-slate-600 mt-3">Barra cinza = {ant} · colorida = {d.periodo.codigo} · amarelo = abaixo de 7,0</p>
         </Card>
       </div>
-      <RegistrarNotas aberta={notas} aoFechar={() => setNotas(false)} aoSalvar={aoMudar} />
+      <NotasLancadas aberta={notas} aoFechar={() => setNotas(false)} />
     </div>
   );
 }
 
-type Avaliacao = { id: number; turma_id: number; disciplina: string; sigla: string; titulo: string; tipo: string; data: string | null; peso: number; nota: number | null };
+type Avaliacao = {
+  id: number; turma_id: number; disciplina: string; sigla: string; titulo: string; tipo: string; data: string | null; peso: number;
+  nota: number | null; lancada_em: string | null;
+};
 
-function RegistrarNotas({ aberta, aoFechar, aoSalvar }: { aberta: boolean; aoFechar: () => void; aoSalvar: () => void }) {
-  const { dados, carregando, recarregar } = useDados<Avaliacao[]>(aberta ? "/notas" : null);
-  const [valores, setValores] = useState<Record<number, string>>({});
-  useEffect(() => {
-    if (dados) setValores(Object.fromEntries(dados.map((a) => [a.id, a.nota === null ? "" : String(a.nota).replace(".", ",")])));
-  }, [dados]);
-  const salvar = async (a: Avaliacao) => {
-    const texto = (valores[a.id] ?? "").trim();
-    try {
-      if (!texto) await api.del(`/notas/${a.id}`);
-      else await api.put(`/notas/${a.id}`, { valor: Number(texto.replace(",", ".")) });
-      toast.success(texto ? `Nota de ${a.titulo} (${a.sigla}) salva.` : `Nota de ${a.titulo} apagada.`);
-      recarregar();
-      aoSalvar();
-    } catch (e) {
-      toast.error(mensagemDeErro(e));
-    }
-  };
+// Notas como estão no sistema da faculdade, por disciplina (só consulta).
+function NotasLancadas({ aberta, aoFechar }: { aberta: boolean; aoFechar: () => void }) {
+  const { dados, carregando } = useDados<Avaliacao[]>(aberta ? "/notas" : null);
   const porDisciplina = useMemo(() => {
     const m = new Map<string, Avaliacao[]>();
     for (const a of dados ?? []) m.set(a.disciplina, [...(m.get(a.disciplina) ?? []), a]);
     return [...m.entries()];
   }, [dados]);
   return (
-    <Janela aberta={aberta} aoFechar={aoFechar} titulo="Registrar notas">
-      <p className="text-xs text-slate-600 mb-3">As avaliações são publicadas pelo professor ou pelo representante. Você registra só a sua nota, que ninguém mais vê.</p>
+    <Janela aberta={aberta} aoFechar={aoFechar} titulo="Notas lançadas pela faculdade">
+      <p className="text-xs text-slate-600 mb-3">O Acadly mostra as notas como estão no sistema acadêmico. Se alguma estiver errada, fale com o professor da disciplina ou com a Secretaria.</p>
       {carregando && !dados && <Carregando />}
-      {dados?.length === 0 && <Vazio titulo="Nenhuma avaliação publicada ainda" />}
+      {dados?.length === 0 && <Vazio titulo="Nenhuma avaliação neste período" />}
       <div className="space-y-4">
         {porDisciplina.map(([disc, lista]) => (
           <div key={disc}>
             <p className="text-xs font-bold text-slate-800 mb-1.5">{disc}</p>
-            <div className="space-y-1.5">
+            <ul className="space-y-1">
               {lista.map((a) => (
-                <form key={a.id} onSubmit={(e) => { e.preventDefault(); salvar(a); }} className="flex items-center gap-2">
-                  <span className="flex-1 text-sm text-slate-700">{a.titulo} <span className="text-xs text-slate-600">· peso {num(a.peso, 0)}{a.data ? ` · ${diaMes(a.data)}` : ""}</span></span>
-                  <input aria-label={`Nota de ${a.titulo}`} inputMode="decimal" value={valores[a.id] ?? ""} onChange={(e) => setValores((v) => ({ ...v, [a.id]: e.target.value }))}
-                    placeholder="–" className="w-16 text-center text-sm bg-slate-50 rounded-lg px-2 py-1.5 border border-slate-300 focus:border-indigo-500 outline-none" />
-                  <Botao type="submit" tamanho="sm" variante="secundario">Salvar</Botao>
-                </form>
+                <li key={a.id} className="flex items-center gap-2 text-sm">
+                  <span className="flex-1 text-slate-700">{a.titulo} <span className="text-xs text-slate-600">· peso {num(a.peso, 0)}{a.data ? ` · ${diaMes(a.data)}` : ""}</span></span>
+                  <span className={cx("w-14 text-center font-bold tabular-nums rounded-lg py-1", a.nota === null ? "text-slate-500 bg-slate-50" : a.nota >= 6 ? "text-emerald-800 bg-emerald-50" : "text-rose-800 bg-rose-50")}>
+                    {a.nota === null ? "–" : num(a.nota)}
+                  </span>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         ))}
       </div>
@@ -247,25 +238,14 @@ function RegistrarNotas({ aberta, aoFechar, aoSalvar }: { aberta: boolean; aoFec
 
 // ─── Frequência ───────────────────────────────────────────────────────────────
 
-function Frequencia({ d, aoMudar }: { d: DadosDashboard; aoMudar: () => void }) {
+function Frequencia({ d }: { d: DadosDashboard }) {
   const [ver, setVer] = useState<"ambos" | "ant" | "atual">("ambos");
-  const [registrar, setRegistrar] = useState(false);
-  const faltas = useDados<{ id: number; turma_id: number; disciplina: string; sigla: string; data: string; quantidade: number }[]>("/faltas");
+  const faltas = useDados<{ id: number; turma_id: number; disciplina: string; sigla: string; data: string; quantidade: number; justificada: boolean }[]>("/faltas");
   const ant = d.periodo_anterior?.codigo ?? "anterior";
   const mostrarAnt = ver !== "atual" && !!d.periodo_anterior;
   const mostrarAtual = ver !== "ant";
   const dados = d.faltas_semanas.filter((s) => s.semana <= d.periodo.semanas);
   const critica = [...d.disciplinas].sort((a, b) => b.faltas / b.limite_faltas - a.faltas / a.limite_faltas)[0];
-
-  const apagar = async (id: number) => {
-    try {
-      await api.del(`/faltas/${id}`);
-      faltas.recarregar();
-      aoMudar();
-    } catch (e) {
-      toast.error(mensagemDeErro(e));
-    }
-  };
 
   return (
     <div className="space-y-4">
@@ -273,7 +253,7 @@ function Frequencia({ d, aoMudar }: { d: DadosDashboard; aoMudar: () => void }) 
         {([["ambos", "Comparar"], ["ant", ant], ["atual", d.periodo.codigo]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setVer(k)} className={cx("text-xs font-bold px-3 py-1.5 rounded-full border", ver === k ? "bg-indigo-600 text-white border-indigo-600" : "bg-white text-slate-700 border-slate-300")}>{l}</button>
         ))}
-        <Botao tamanho="sm" className="ml-auto" onClick={() => setRegistrar(true)}><Plus size={12} /> Registrar falta</Botao>
+        <span className="ml-auto text-[11px] font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-full">Faltas lançadas pela faculdade</span>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -348,55 +328,22 @@ function Frequencia({ d, aoMudar }: { d: DadosDashboard; aoMudar: () => void }) 
         </Card>
 
         <Card className="p-4">
-          <h3 className="font-bold text-slate-800 text-sm mb-2">Faltas registradas</h3>
-          {faltas.dados?.length === 0 && <Vazio titulo="Nenhuma falta registrada" />}
+          <h3 className="font-bold text-slate-800 text-sm mb-2">Faltas lançadas pela faculdade</h3>
+          {faltas.dados?.length === 0 && <Vazio titulo="Nenhuma falta neste período" />}
           <ul className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
             {faltas.dados?.map((f) => (
               <li key={f.id} className="py-2 flex items-center gap-2 text-sm">
                 <span className="w-12 text-xs font-bold text-slate-600 tabular-nums">{diaMes(f.data)}</span>
                 <span className="flex-1 text-slate-800">{f.disciplina}</span>
+                {f.justificada && <Selo cor="azul">justificada</Selo>}
                 <span className="text-xs text-slate-600">{f.quantidade} aula{f.quantidade > 1 ? "s" : ""}</span>
-                <button onClick={() => apagar(f.id)} aria-label="Apagar falta" className="p-1.5 text-slate-500 hover:text-rose-600"><Trash2 size={14} /></button>
               </li>
             ))}
           </ul>
+          <p className="text-[11px] text-slate-600 mt-2">Alguma falta errada? Fale com o professor da disciplina ou com a Secretaria Acadêmica: a correção é feita no sistema da faculdade.</p>
         </Card>
       </div>
-      <RegistrarFalta aberta={registrar} aoFechar={() => setRegistrar(false)} disciplinas={d.disciplinas} aoSalvar={() => { faltas.recarregar(); aoMudar(); }} />
     </div>
-  );
-}
-
-function RegistrarFalta({ aberta, aoFechar, disciplinas, aoSalvar }: { aberta: boolean; aoFechar: () => void; disciplinas: Disciplina[]; aoSalvar: () => void }) {
-  const [turma, setTurma] = useState(String(disciplinas[0]?.turma_id ?? ""));
-  const [data, setData] = useState(hojeISO());
-  const [quantidade, setQuantidade] = useState("2");
-  const [salvando, setSalvando] = useState(false);
-  const salvar = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSalvando(true);
-    try {
-      await api.post("/faltas", { turma_id: Number(turma), data, quantidade: Number(quantidade) });
-      toast.success("Falta registrada. O risco da disciplina foi recalculado.");
-      aoSalvar();
-      aoFechar();
-    } catch (err) {
-      toast.error(mensagemDeErro(err));
-    } finally {
-      setSalvando(false);
-    }
-  };
-  return (
-    <Janela aberta={aberta} aoFechar={aoFechar} titulo="Registrar falta">
-      <form onSubmit={salvar} className="space-y-3">
-        <Selecao rotulo="Disciplina" value={turma} onChange={(e) => setTurma(e.target.value)} opcoes={disciplinas.map((x) => ({ valor: x.turma_id, texto: x.nome }))} />
-        <div className="grid grid-cols-2 gap-3">
-          <Campo rotulo="Dia" type="date" value={data} max={hojeISO()} onChange={(e) => setData(e.target.value)} required />
-          <Selecao rotulo="Aulas perdidas" value={quantidade} onChange={(e) => setQuantidade(e.target.value)} opcoes={[1, 2, 3, 4].map((n) => ({ valor: n, texto: String(n) }))} />
-        </div>
-        <Botao type="submit" className="w-full" carregando={salvando}>Registrar</Botao>
-      </form>
-    </Janela>
   );
 }
 
@@ -504,7 +451,7 @@ function Simulador({ item }: { item: ItemRisco }) {
         <div>
           <label className="flex items-center gap-2 text-xs font-semibold text-slate-700">
             <input type="checkbox" checked={p1 !== null} onChange={(e) => setP1(e.target.checked ? item.entrada.notaP1 ?? 6 : null)} className="accent-indigo-600" />
-            Já tenho a nota da P1
+            {item.entrada.notaP1 !== null ? "Considerar a nota da P1" : "Simular com uma nota da P1"}
           </label>
           {p1 !== null && <Deslizante rotulo="Nota da P1" valor={p1} min={0} max={10} passo={0.1} aoMudar={setP1} formato={(v) => num(v)} />}
         </div>
@@ -532,25 +479,64 @@ function Deslizante({ rotulo, valor, min, max, passo, aoMudar, formato, dica: te
   );
 }
 
+// Explicação em linguagem simples. Os números saem do próprio modelo exportado
+// pelo notebook (ml/), então a tela não fica desatualizada se ele for retreinado.
 function SobreModelo() {
   const [aberto, setAberto] = useState(false);
+  const [tecnico, setTecnico] = useState(false);
   const m: any = MODELO;
+  const rotulo = (x: string) => {
+    const r: string = m.variaveis?.find((y: any) => y.nome === x)?.rotulo ?? x;
+    return r.charAt(0).toLowerCase() + r.slice(1);   // "Nota da P1" -> "nota da P1"
+  };
   const linhas = (["A", "B"] as const).map((v) => ({
     v, variaveis: (m.variantes?.[v]?.variaveis ?? []).map((x: string) => m.variaveis?.find((y: any) => y.nome === x)?.rotulo ?? x).join(", "),
+    usa: (m.variantes?.[v]?.variaveis ?? []).map(rotulo),
     auc: valorMetrica(m.metricas?.[v]?.roc_auc), recall: valorMetrica(m.metricas?.[v]?.recall), precisao: valorMetrica(m.metricas?.[v]?.precision),
+    medio: m.variantes?.[v]?.limiar_medio as number | undefined, alto: m.variantes?.[v]?.limiar_alto as number | undefined,
     limiares: m.variantes?.[v] ? `médio ≥ ${pct(m.variantes[v].limiar_medio)} · alto ≥ ${pct(m.variantes[v].limiar_alto)}` : "",
   }));
+  const [a, b] = linhas;
+  const base = m.metricas?.A ?? {};
+  const deCada100 = (x: number | null) => (x === null ? "–" : String(Math.round(x * 100)));
+  const lista = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} e ${xs.at(-1)}` : xs.join(""));
   return (
     <Card className="p-4">
-      <button onClick={() => setAberto((a) => !a)} className="w-full flex items-center gap-2 text-left" aria-expanded={aberto}>
+      <button onClick={() => setAberto((x) => !x)} className="w-full flex items-center gap-2 text-left" aria-expanded={aberto}>
         <Info size={16} className="text-indigo-600" />
         <span className="flex-1 font-bold text-slate-800 text-sm">Como este risco é calculado</span>
-        <span className="text-xs font-semibold text-indigo-700">{aberto ? "Fechar" : "Ver detalhes"}</span>
+        <span className="text-xs font-semibold text-indigo-700">{aberto ? "Fechar" : "Ver explicação"}</span>
       </button>
       {aberto && (
-        <div className="mt-3 space-y-3 text-sm text-slate-700">
-          <p>{m.algoritmo}, treinada em Python com {m.base_treino}. A cada mudança nas suas faltas, notas ou horas de estudo, a API recalcula o risco e guarda a predição no banco.</p>
-          {m.alvo && <p><b>O que o modelo prevê:</b> {m.alvo}</p>}
+        <div className="mt-3 space-y-3 text-sm text-slate-700 leading-relaxed">
+          <p className="flex gap-2 text-sm text-amber-950 bg-amber-50 border border-amber-200 rounded-xl p-3">
+            <AlertTriangle size={16} className="text-amber-700 flex-shrink-0 mt-0.5" />
+            <span>É uma <b>estimativa</b>, não uma certeza. O modelo compara a sua situação com casos parecidos do passado e erra às vezes, principalmente antes da P1.
+              Use como alerta para se organizar, não como previsão do seu resultado.</span>
+          </p>
+          <p><b>O que ele estima:</b> a chance de terminar a disciplina com média abaixo de 6,0.</p>
+          <p><b>Com o que ele aprendeu:</b> com dados reais e públicos de {base.n_alunos ?? "–"} estudantes ({base.n ?? "–"} matrículas) de uma base
+            de pesquisa (UCI). Nessa base, {deCada100(base.taxa_reprovacao ?? null)} de cada 100 matrículas terminaram com reprovação. A base fictícia
+            da faculdade, usada nesta demonstração, não entrou no treino.</p>
+          <p><b>O que ele olha em você:</b> antes da primeira prova (modelo A), {lista(a.usa)}. Depois que a nota da P1 é lançada (modelo B), {lista(b.usa)}.
+            Faltas, reprovações e a nota da P1 vêm do sistema da faculdade; as horas de estudo vêm das sessões que você registra no Acadly (Pomodoro).</p>
+          <p><b>Quanto ele acerta:</b> se pegarmos um estudante que reprovou e um que passou, o modelo dá risco maior para quem reprovou
+            em {deCada100(a.auc)} de cada 100 comparações antes da P1, e em {deCada100(b.auc)} de cada 100 depois dela. Dos estudantes que reprovaram,
+            {" "}{deCada100(a.recall)} de cada 100 apareciam como risco alto antes da P1 ({deCada100(b.recall)} depois). Quando ele diz "risco alto",
+            acerta {deCada100(a.precisao)} de cada 100 vezes antes da P1 e {deCada100(b.precisao)} depois.</p>
+          <p><b>As faixas:</b> antes da P1, risco médio a partir de {pct(a.medio ?? null)} e alto a partir de {pct(a.alto ?? null)}. Depois da P1, médio a partir
+            de {pct(b.medio ?? null)} e alto a partir de {pct(b.alto ?? null)}.</p>
+          <p>Quando a faculdade lança uma falta ou uma nota, ou quando você registra horas de estudo, o Acadly calcula de novo e guarda a estimativa.</p>
+          <p className="flex gap-2 text-xs text-slate-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+            <ShieldCheck size={14} className="text-emerald-700 flex-shrink-0 mt-0.5" />
+            Só você vê o seu risco. O professor vê apenas totais da turma, e só em turmas com 5 ou mais estudantes.
+          </p>
+          <button onClick={() => setTecnico((x) => !x)} className="text-xs font-semibold text-indigo-700 underline underline-offset-2" aria-expanded={tecnico}>
+            {tecnico ? "Esconder detalhes técnicos" : "Ver detalhes técnicos"}
+          </button>
+          {tecnico && (
+          <>
+          <p className="text-xs text-slate-600">{m.algoritmo}. Base: {m.base_treino}. Alvo: {m.alvo}.</p>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead><tr className="text-left text-slate-600"><th className="py-1 pr-2">Modelo</th><th className="pr-2">Usa</th><th className="pr-2">ROC-AUC</th><th className="pr-2">Recall</th><th className="pr-2">Precisão</th><th>Faixas</th></tr></thead>
@@ -564,11 +550,9 @@ function SobreModelo() {
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-slate-600">Métricas em validação cruzada estratificada de 5 partes, agrupada por estudante. O modelo B entra quando você registra a nota da P1.</p>
-          <p className="flex gap-2 text-xs text-slate-700 bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
-            <ShieldCheck size={14} className="text-emerald-700 flex-shrink-0 mt-0.5" />
-            É uma estimativa para você se organizar, não uma decisão. Só você vê o seu risco; o professor vê apenas totais da turma, e só em turmas com 5 ou mais estudantes.
-          </p>
+          <p className="text-xs text-slate-600">Métricas em validação cruzada estratificada de 5 partes, agrupada por estudante. Recall e precisão medidos no limiar de risco alto. O modelo B entra quando a faculdade lança a nota da P1.</p>
+          </>
+          )}
         </div>
       )}
     </Card>
@@ -578,8 +562,12 @@ function SobreModelo() {
 // ─── Slides & resumos ─────────────────────────────────────────────────────────
 
 type Trecho = { numero: number; titulo: string; texto: string; ponto_prova: boolean; pergunta: string | null; resposta: string | null };
-type Material = { id: number; turma_id: number; disciplina: string; sigla: string; titulo: string; publicado_em: string; professor: string | null; novo: boolean; trechos: Trecho[] };
-type Gerado = { titulo: string; meta: string; itens: { texto: string; cite: string; q?: string; a?: string }[] };
+type Material = {
+  id: number; turma_id: number; disciplina: string; sigla: string; titulo: string; publicado_em: string; professor: string | null; novo: boolean;
+  arquivo_nome: string | null; arquivo_tipo: "pdf" | "pptx" | "docx" | null; arquivo_tamanho: number | null; tem_arquivo: boolean; trechos: Trecho[];
+};
+type Gerado = { titulo: string; meta: string; aviso: string | null; itens: { texto: string; cite: string; q?: string; a?: string }[] };
+const rotuloTrecho = (tipo: Material["arquivo_tipo"], n: number) => `${tipo === "pptx" ? "Slide" : tipo === "docx" ? "Parte" : "Página"} ${n}`;
 type Formato = "resumo" | "prova" | "cards";
 
 function baixar(nome: string, conteudo: string, mime = "text/plain") {
@@ -630,7 +618,7 @@ function Exportar({ nome, opcoes, compacto = false }: { nome: string; opcoes: Op
 
 const materialMd = (m: Material) =>
   `# ${m.titulo}\nProf. ${m.professor ?? ""} · ${m.disciplina}\n\n` +
-  m.trechos.map((t) => `## Slide ${t.numero} — ${t.titulo}\n${t.texto}\n${t.ponto_prova ? "\n> ⭐ Ponto de prova\n" : ""}${t.pergunta ? `\n**P:** ${t.pergunta}\n**R:** ${t.resposta}\n` : ""}`).join("\n");
+  m.trechos.map((t) => `## ${rotuloTrecho(m.arquivo_tipo, t.numero)} — ${t.titulo}\n${t.texto}\n${t.ponto_prova ? "\n> ⭐ Ponto de prova\n" : ""}${t.pergunta ? `\n**P:** ${t.pergunta}\n**R:** ${t.resposta}\n` : ""}`).join("\n");
 
 function Destaque({ texto, termos }: { texto: string; termos: string[] }) {
   if (!termos.length) return <>{texto}</>;
@@ -678,7 +666,7 @@ function Slides() {
 
   if (carregando && !dados) return <Carregando />;
   if (erro || !dados) return <ErroCaixa erro={erro ?? "Sem dados."} tentar={recarregar} />;
-  if (!dados.length) return <Card><Vazio titulo="Nenhum material publicado" texto="Quando os professores publicarem os slides das suas turmas, eles aparecem aqui prontos para pesquisar e resumir." icone={FileStack} /></Card>;
+  if (!dados.length) return <Card><Vazio titulo="Nenhum material publicado" texto="Quando os professores enviarem os arquivos das suas turmas (PDF, PowerPoint ou Word), eles aparecem aqui para baixar, pesquisar e resumir." icone={FileStack} /></Card>;
 
   const daTurma = dados.filter((m) => m.turma_id === turma);
   const escolherTurma = (t: number) => { setTurma(t); setSelecionados(dados.filter((m) => m.turma_id === t).map((m) => m.id)); setGerado(null); };
@@ -703,8 +691,8 @@ function Slides() {
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-indigo-100 flex items-center justify-center"><FileStack size={16} className="text-indigo-700" /></div>
             <div className="flex-1">
-              <h3 className="font-bold text-slate-800 text-sm leading-tight">Slides dos professores</h3>
-              <p className="text-xs text-slate-600">{dados.length} arquivos publicados nas suas turmas</p>
+              <h3 className="font-bold text-slate-800 text-sm leading-tight">Materiais dos professores</h3>
+              <p className="text-xs text-slate-600">{dados.length} arquivos enviados para as suas turmas</p>
             </div>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -721,14 +709,21 @@ function Slides() {
                     <span className={cx("w-4 h-4 rounded flex-shrink-0 border flex items-center justify-center", marcado ? "bg-indigo-600 border-indigo-600" : "border-slate-400")}>{marcado && <CheckCircle2 size={11} className="text-white" />}</span>
                     <span className="flex-1 min-w-0">
                       <span className="block text-xs font-bold text-slate-800 truncate">{m.titulo}</span>
-                      <span className="block text-[11px] text-slate-600 truncate">Prof. {m.professor} · {m.trechos.length} slides-chave</span>
+                      <span className="block text-[11px] text-slate-600 truncate">
+                        {m.professor ? `Prof. ${m.professor}` : "Professor"} · {m.arquivo_tipo ? { pdf: "PDF", pptx: "PowerPoint", docx: "Word" }[m.arquivo_tipo] : "arquivo"} · {m.trechos.length} trechos
+                      </span>
                     </span>
                     {m.novo && <span className="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Novo</span>}
                   </button>
+                  {m.tem_arquivo && (
+                    <button onClick={() => baixarArquivo(`/materiais/${m.id}/arquivo`, m.arquivo_nome ?? "material").catch((e) => toast.error(mensagemDeErro(e)))}
+                      aria-label={`Baixar o arquivo de ${m.titulo}`} title="Baixar o arquivo original"
+                      className="p-1.5 rounded-full border bg-white border-slate-300 text-indigo-700 hover:bg-indigo-50"><FileDown size={12} /></button>
+                  )}
                   <Exportar compacto nome={m.titulo} opcoes={[
                     { rotulo: "Markdown", ext: "md", montar: () => materialMd(m) },
                     { rotulo: "Texto simples", ext: "txt", montar: () => materialMd(m).replace(/^#+ /gm, "").replace(/\*\*/g, "").replace(/^> /gm, "") },
-                    ...(m.trechos.some((t) => t.pergunta) ? [{ rotulo: "Flashcards (Anki)", ext: "csv", mime: "text/csv", montar: () => csv(m.trechos.filter((t) => t.pergunta).map((t) => [t.pergunta!, t.resposta!, `${m.titulo.split(" · ")[0]} slide ${t.numero}`])) }] : []),
+                    ...(m.trechos.some((t) => t.pergunta) ? [{ rotulo: "Flashcards (Anki)", ext: "csv", mime: "text/csv", montar: () => csv(m.trechos.filter((t) => t.pergunta).map((t) => [t.pergunta!, t.resposta!, `${m.titulo.split(" · ")[0]} ${rotuloTrecho(m.arquivo_tipo, t.numero).toLowerCase()}`])) }] : []),
                   ]} />
                 </div>
               );
@@ -740,7 +735,7 @@ function Slides() {
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-xl bg-violet-100 flex items-center justify-center"><Brain size={16} className="text-violet-700" /></div>
             <div>
-              <h3 className="font-bold text-slate-800 text-sm leading-tight">Gerar a partir dos slides</h3>
+              <h3 className="font-bold text-slate-800 text-sm leading-tight">Montar a partir dos materiais</h3>
               <p className="text-xs text-slate-600">{selecionados.length ? `${selecionados.length} arquivo(s) selecionado(s)` : "Selecione ao menos um arquivo"}</p>
             </div>
           </div>
@@ -752,7 +747,7 @@ function Slides() {
             ))}
           </div>
           <Botao className="w-full bg-gradient-to-r from-indigo-600 to-violet-600" onClick={gerar} carregando={gerando} disabled={!selecionados.length}>
-            <Sparkles size={14} /> Gerar agora
+            <Sparkles size={14} /> Montar agora
           </Botao>
         </Card>
       </div>
@@ -761,12 +756,12 @@ function Slides() {
         <Card className="p-4">
           <div className="flex items-center gap-2 bg-slate-100 rounded-full px-3 py-2">
             <Search size={14} className="text-slate-500" />
-            <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Pesquisar em todos os slides… (ex.: deadlock)" aria-label="Pesquisar nos slides"
+            <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Pesquisar em todos os materiais… (ex.: deadlock)" aria-label="Pesquisar nos materiais"
               className="flex-1 bg-transparent text-sm outline-none placeholder:text-slate-500" />
           </div>
           {resultado && (
             <div className="mt-3 space-y-2.5">
-              {resultado.resultados.length === 0 && <p className="text-sm text-slate-600 text-center py-2">Nada encontrado nos slides.</p>}
+              {resultado.resultados.length === 0 && <p className="text-sm text-slate-600 text-center py-2">Nada encontrado nos materiais.</p>}
               {resultado.resultados.map((r, i) => (
                 <div key={i} className="rounded-xl border border-slate-200 p-3">
                   <p className="text-sm font-bold text-slate-800"><Destaque texto={r.titulo} termos={resultado.termos} /></p>
@@ -791,7 +786,7 @@ function Slides() {
                 ]} />
               </div>
             </div>
-            {gerado.itens.length === 0 && <p className="text-sm text-slate-600">Esses slides não têm itens desse tipo. Tente outro formato.</p>}
+            {gerado.itens.length === 0 && <p className="text-sm text-slate-600">{gerado.aviso ?? "Esses materiais não têm itens desse tipo. Tente outro formato."}</p>}
             <ol className="space-y-3">
               {gerado.itens.map((it, i) => (
                 <li key={i} className="flex gap-2">
@@ -803,7 +798,7 @@ function Slides() {
                 </li>
               ))}
             </ol>
-            <p className="text-[11px] text-slate-600 mt-3">Montado com os trechos que o professor marcou em cada slide, sempre com a fonte.</p>
+            <p className="text-[11px] text-slate-600 mt-3">Montado por regra com os trechos dos materiais (título e primeira frase de cada um), sempre com a fonte. Não é texto gerado por IA.</p>
           </Card>
         )}
       </div>
